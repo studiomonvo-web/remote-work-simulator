@@ -228,7 +228,7 @@ const MENU=[
  {g:bi("START HERE","MULAI DI SINI"),items:[["start",bi("Start Here","Mulai di sini"),1],["rules",bi("Rules & Scoring","Aturan & skor"),0]]},
  {g:bi("CORE WORK","PEKERJAAN INTI"),items:[["queue",bi("Ticket Queue","Antrean Tiket"),1],["ticket",bi("Ticket View","Detail Tiket"),1],["slack",bi("Slack","Slack"),1],["hand",bi("Handoff Note","Catatan Serah Terima"),0]]},
  {g:bi("TOOLBOX","PERKAKAS"),items:[["kb",bi("Knowledge Base","Basis Pengetahuan"),1],["tpl",bi("Customer Reply Templates","Template Balasan Pelanggan"),0],["slacktpl",bi("Slack & DM Templates","Template Slack & DM"),0],["glossary",bi("Glossary","Glosarium"),0],["escal",bi("Escalation Checklist","Checklist Eskalasi"),0],["polite",bi("Polite Phrases","Frasa Sopan"),0]]},
- {g:bi("PRACTICE & CAREER","LATIHAN & KARIER"),items:[["scenarios",bi("Scenario Library","Perpustakaan Skenario"),0],["board",bi("Class Board","Papan Kelas"),0],["report",bi("My Report Card","Rapor Saya"),0],["how",bi("How Remote Work Works","Cara Kerja Remote"),0],["cover",bi("Cover Letter Maker","Pembuat Cover Letter"),0],["interview",bi("Interview Practice","Latihan Wawancara"),0]]},
+ {g:bi("PRACTICE & CAREER","LATIHAN & KARIER"),items:[["scenarios",bi("Scenario Library","Perpustakaan Skenario"),0],["board",bi("Class Board","Papan Kelas"),0],["report",bi("My Report Card","Rapor Saya"),0],["how",bi("How Remote Work Works","Cara Kerja Remote"),0],["cover",bi("Cover Letter Maker","Pembuat Cover Letter"),0],["interview",bi("Interview Practice","Latihan Wawancara"),0],["jobs",bi("Live Jobs (UK/US Remote)","Lowongan Live (Remote UK/US)"),0]]},
  {g:bi("CHANNELS","CHANNEL"),items:CHANNELS.map(c=>["ch:"+c.id,bi(c.name,c.name),0])},
  {g:bi("DMS","DM"),items:[["dm:sarah",bi("Sarah Mitchell (Team Lead)","Sarah Mitchell (Team Lead)"),0],["dm:daniel",bi("Daniel Brooks (Finance)","Daniel Brooks (Finance)"),0],["dm:priya",bi("Priya Nair (Engineering)","Priya Nair (Engineering)"),0],["dm:emily",bi("Emily Carter (QA/KB)","Emily Carter (QA/KB)"),0],["dm:tom",bi("Tom Hargreaves (Head, P1)","Tom Hargreaves (Head, P1)"),0],["dm:coach",bi("Coach","Coach"),0]]}
 ];
@@ -267,6 +267,7 @@ function rMain(){const m=$("#main");let h="";
   case S.view=="how":h=howView();break;
   case S.view=="cover":h=coverView();break;
   case S.view=="interview":h=interviewView();break;
+  case S.view=="jobs":h=jobsView();break;
   case S.view.startsWith("ch:"):h=slackView(S.view.slice(3));break;
   case S.view.startsWith("dm:"):h=dmView(S.view.slice(3));break;
   default:h=startView();
@@ -277,6 +278,15 @@ function rRight(){$("#right").innerHTML=
  card(bi("Account info","Info akun"),`Skyline Travel Co.<br><span class="mu">US/UK · ET · USD · Shift 9:00 AM – 5:00 PM ET</span>`)+
  card(bi("Shift stats","Statistik shift"),`${bi("Score","Skor")}: <b>${S.score}</b><br>${bi("Solved","Selesai")}: ${S.solved}<br>${bi("SLA missed","SLA terlewat")}: ${S.miss}`)+
  card(bi("Legend","Keterangan"),`<span class="star">★</span> = ${bi("must be used in every ticket","wajib dipakai di setiap tiket")}`)}
+const JOBS=[
+ ["Customer Support Specialist (Remote, UK)","Skyline Travel Co.","United Kingdom · Remote","https://weworkremotely.com/"],
+ ["Technical Support Engineer (US Remote)","Northwind Cloud","United States · Remote","https://weworkremotely.com/"],
+ ["Customer Success Manager (UK/US)","Globex SaaS","UK / US · Remote","https://remote.co/remote-jobs/"],
+ ["Support Operations Analyst (US, ET)","Initech","United States · ET","https://www.linkedin.com/jobs/"],
+ ["Client Support Associate (UK, GMT)","Umbrella Foods","United Kingdom · GMT","https://weworkremotely.com/"],
+ ["Senior Support Engineer (US/UK)","Hooli","US / UK · Remote","https://remote.co/remote-jobs/"]
+];
+function jobsView(){return card(bi("Live Jobs — UK & US Remote","Lowongan Live — Remote UK & US"),`<p class="mu">${bi("Daftar contoh peran support remote UK/US. Klik sumber untuk cek lowongan terbaru (listing bisa berubah).","Sample UK/US remote support roles. Open the source for the latest listings (they change).")}</p><div class="rg">${JOBS.map(j=>`<article class="cd"><h3>${esc(j[0])}</h3><p class="mu">${esc(j[1])}</p><p>${esc(j[2])}</p><a href="${j[3]}" target="_blank" rel="noopener" style="color:var(--ac)">${esc(j[3].split("/")[2])}</a></article>`).join("")}</div>`)}
 function all(){rTop();rSide();rMain();rRight()}
 
 /* Views */
@@ -423,7 +433,7 @@ function handNote(){return `TICKET: ${S.sel} · P2 · open\nCUSTOMER NEED: [need
 
 /* clock */
 setInterval(()=>{if(S.sim<1020)S.sim++;const c=$("#clk");if(c)c.textContent=sft()},4000);
-setInterval(()=>{const ae=document.activeElement;if(S.view=="ticket"&&S.sel&&!(ae&&ae.id=="reply")&&Math.random()<0.6)autoIncoming(S.sel)},7000);
+setInterval(()=>{const ae=document.activeElement;const th=S.sel?(S.thread[S.sel]||[]):[];if(S.view=="ticket"&&S.sel&&th.some(m=>m.d=="out")&&!(ae&&ae.id=="reply")&&Math.random()<0.6)autoIncoming(S.sel)},7000);
 
 load();all();
 </script></body></html>
