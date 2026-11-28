@@ -39,21 +39,8 @@ const num = (v, fallback = 0) => {
 };
 const str = (v, max, fallback = "") => String(v ?? fallback).slice(0, max);
 
-// KV dipakai untuk rate limit ringan dan "presence" (terakhir aktif).
-async function rateLimit(env, request) {
-  const ip =
-    request.headers.get("cf-connecting-ip") ||
-    request.headers.get("x-forwarded-for") ||
-    "local";
-  const key = "rl:" + ip + ":" + Math.floor(Date.now() / 60000);
-  const n = Number((await env.SIM_KV.get(key)) || 0) + 1;
-  await env.SIM_KV.put(key, String(n), { expirationTtl: 120 });
-  return n <= 90;
-}
+function touch() {}
 
-function touch(env, code) {
-  return env.SIM_KV.put("presence:" + code, String(Date.now()), { expirationTtl: 300 });
-}
 
 const stateOf = (row) => {
   try {
@@ -69,24 +56,17 @@ export async function onRequest(context) {
     const parts = ((params && params.path) || "").split("/").filter(Boolean);
     const method = request.method;
     const db = env.SIM_DB;
-    const kv = env.SIM_KV;
 
     // Health check — dipakai frontend untuk mendeteksi apakah backend tersedia.
     if (method === "GET" && parts[0] === "health") {
       let d1 = false;
-      let kvOk = false;
       try {
         d1 = !!(await db.prepare("SELECT 1 AS ok").first());
       } catch (e) {}
-      try {
-        await kv.get("health:ping");
-        kvOk = true;
-      } catch (e) {}
-      return json({ ok: d1 && kvOk, d1, kv: kvOk, service: "remote-work-sim-api" }, d1 && kvOk ? 200 : 503);
+      return json({ ok: d1, d1, service: "remote-work-sim-api" }, d1 ? 200 : 503);
     }
 
-    if (!db || !kv) return err("bindings_missing", 503);
-    if (!(await rateLimit(env, request))) return err("rate_limited", 429);
+    if (!db) return err("bindings_missing", 503);
 
     if (parts[0] === "session") {
       // Buat sesi baru -> kode 6 karakter dipakai lintas device.
@@ -103,7 +83,7 @@ export async function onRequest(context) {
           )
           .bind(code, role, lang, JSON.stringify(state), 1, now, now)
           .run();
-        await touch(env, code);
+        touch();
         return json({ ok: true, code, version: 1 });
       }
 
@@ -114,7 +94,7 @@ export async function onRequest(context) {
       if (method === "GET" && parts.length === 2) {
         const row = await db.prepare("SELECT data, version, updated_at FROM sessions WHERE id=?").bind(code).first();
         if (!row) return err("not_found", 404);
-        await touch(env, code);
+        touch();
         return json({ ok: true, state: stateOf(row), version: row.version, updatedAt: row.updated_at });
       }
 
@@ -133,7 +113,7 @@ export async function onRequest(context) {
           .prepare("UPDATE sessions SET data=?, version=version+1, updated_at=? WHERE id=? AND version=?")
           .bind(data, Date.now(), code, row.version)
           .run();
-        await touch(env, code);
+        touch();
         return json({ ok: true, version: row.version + 1 });
       }
 
