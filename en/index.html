@@ -40,6 +40,7 @@ details{padding:8px 0;border-bottom:1px solid var(--ln)}summary{cursor:pointer;f
 .wf li:before{content:counter(s);position:absolute;left:0;top:6px;width:20px;height:20px;border-radius:50%;background:var(--sd);border:1px solid var(--ln);display:grid;place-items:center;font:700 11px ui-monospace,monospace}
 .wf li.done:before{content:"✓";background:var(--ok);border-color:var(--ok);color:#fff}.wf li.done{color:var(--mu)}
 .wf li small{display:block;color:var(--tx);font-size:12px;line-height:1.5;background:var(--sd);border:1px solid var(--ln);border-radius:6px;padding:6px 9px;margin-top:5px}.wf .act{display:inline-flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.chat{border:1px solid var(--ln);border-radius:10px;margin-top:12px;overflow:hidden;background:var(--cd)}.chat-h{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--sd);border-bottom:1px solid var(--ln);font-size:13px}.chat-body{padding:12px;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto}.msg{display:flex}.msg.in{justify-content:flex-start}.msg.out{justify-content:flex-end}.bub{max-width:82%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}.msg.in .bub{background:var(--sd);color:var(--tx);border-bottom-left-radius:4px}.msg.out .bub{background:var(--ac);color:#fff;border-bottom-right-radius:4px}.chat-chk{padding:7px 12px;font-size:12px;border-top:1px dashed var(--ln);color:var(--mu)}.chat-chk .y{color:var(--ok)}.chat-chk .n{color:var(--bd)}.chat-composer{border-top:1px solid var(--ln);padding:10px 12px}.chat-tools{display:flex;gap:8px;margin-bottom:6px}.chat-tools .opt{margin:0;width:auto;padding:6px 10px;font-size:13px}.chat-input{display:flex;gap:8px;align-items:flex-end}.chat-input .reply{flex:1;min-height:60px;max-height:180px;margin:0}.chat-input .btn{white-space:nowrap;align-self:flex-end}
 .reply{min-height:100px}.rk{font-size:12px;margin:6px 0}.rk .y{color:var(--ok)}.rk .n{color:var(--bd)}
 .lb td.hi{font-weight:700;color:var(--ac)}.pill{font-size:11px;padding:2px 6px;border-radius:10px;background:var(--sd);border:1px solid var(--ln)}
 @media(max-width:820px){#app{grid-template-columns:1fr}#side{border-right:0;border-bottom:1px solid var(--ln)}#right{border-left:0;border-top:1px solid var(--ln)}#sess{order:9;width:100%}}
@@ -333,18 +334,21 @@ function canSend(t){if(!t||t.st=="done")return false;const w=t.wf;return !!(w.sl
 function ticketView(t,n){
  if(!t)return`<div class="cd">${u("none")}</div>`;
  const x=t.t,w=t.wf,rc=replyCheck(t),li=(d,l,s,b)=>`<li class="${d?"done":""}">${l}${s?`<small>${s}</small>`:""}${b?`<div class="act">${b}</div>`:""}</li>`;
- const steps=[
-  li(w.slack,u("openSlack"),u("tplSlack"),`<button class="opt" data-wf="slack"># ${esc(S.q.W.ch[0][1])}</button>`),
-  li(w.kb,u("openKB"),u("tplKB"),`<button class="opt" data-wf="kb">${p(S.q.K[0])}</button>`),
-  needDiag(t)?  li(w.diag,u("rdiag"),(x.scenario?u("evidence"):(x.l?"log":(x.c?x.c.length+" commands":"")))+(x.scenario||x.l||x.c?" · ":"")+u("tplDiag"),`<button class="opt" data-wf="diag">${u("diagdone")}</button>`):"",
-  x.f?li(w.tests,u("run"),u("tplTests"),codeUI(t)):"",
-  li(rc.ok,u("rwrite"),u("rkh")+": "+rc.html+" · "+u("tplReply"),`<button class="opt" data-tpl="reply">${u("tplUse")}</button><textarea id="reply" class="reply" placeholder="${u("replyph")}">${esc(w.reply||"")}</textarea>`),
-  x.o?li(w.choice!==null,u("pick"),u("tplPick"),(x.o||[]).map((o,i)=>`<button class="opt" data-o="${i}" style="${w.choice===i?"outline:2px solid var(--ac)":""}">${"ABC"[i]}. ${p(o)}</button>`).join("")):""
- ].filter(Boolean).join("");
- let h=`<div class="cd"><h3>${t.id} — ${p(x.s)}</h3><p class="mu">${x.w} (${x.p}) · ${stt(t)} · ${u("sla")} ${slaf(t,n)}</p><p>${p(x.b)}</p>${x.scenario?`<p><b>${u("objective")}:</b> ${esc(x.scenario.objective)}</p><p class="mu"><b>${u("risk")}:</b> ${esc(x.scenario.risk)}</p><details><summary>${u("evidence")}</summary><p>${esc(x.scenario.evidence)}</p></details>`:""}${x.l?`<pre>${x.l}</pre>`:""}${x.c?`<p class="mu">${u("dg")}</p>${x.c.map((c,k)=>`<button class="opt" data-k="${k}">$ ${esc(c[0])}</button>${t.run&&t.run[k]?`<pre>${esc(c[1])}</pre>`:""}`).join("")}`:""}`;
- if(t.st=="done")h+=`<p class="${t.ok?"g":"r"}"><b>${t.ok?u("good"):u("bad")}</b> ${t.ok?"":u("ans")+": "+"ABC"[x.a]+". "}${p(x.y)}</p>${x.scenario?`<p>${esc(t.outcome||"")}</p><b>${t.points>0?"+":""}${t.points} ${u("scorePoints")}</b>`:""}<pre>${esc(w.reply||"")}</pre>`;
- else h+=`<p class="mu">${u("wfdesc")}</p><ol class="wf">${steps}</ol><button class="btn" id="send" ${canSend(t)?"":"disabled"}>${u("send")}</button>${canSend(t)?"":" "+u("needall")}`;
- return h+"</div>";
+  const steps=[
+   li(w.slack,u("openSlack"),u("tplSlack"),`<button class="opt" data-wf="slack"># ${esc(S.q.W.ch[0][1])}</button>`),
+   li(w.kb,u("openKB"),u("tplKB"),`<button class="opt" data-wf="kb">${p(S.q.K[0])}</button>`),
+   needDiag(t)?  li(w.diag,u("rdiag"),(x.scenario?u("evidence"):(x.l?"log":(x.c?x.c.length+" commands":"")))+(x.scenario||x.l||x.c?" · ":"")+u("tplDiag"),`<button class="opt" data-wf="diag">${u("diagdone")}</button>`):"",
+   x.f?li(w.tests,u("run"),u("tplTests"),codeUI(t)):"",
+   x.o?li(w.choice!==null,u("pick"),u("tplPick"),(x.o||[]).map((o,i)=>`<button class="opt" data-o="${i}" style="${w.choice===i?"outline:2px solid var(--ac)":""}">${"ABC"[i]}. ${p(o)}</button>`).join("")):""
+  ].filter(Boolean).join("");
+  let h=`<div class="cd"><h3>${t.id} — ${p(x.s)}</h3><p class="mu">${x.w} (${x.p}) · ${stt(t)} · ${u("sla")} ${slaf(t,n)}</p>${x.scenario?`<p><b>${u("objective")}:</b> ${esc(x.scenario.objective)}</p><p class="mu"><b>${u("risk")}:</b> ${esc(x.scenario.risk)}</p><details><summary>${u("evidence")}</summary><p>${esc(x.scenario.evidence)}</p></details>`:""}${x.l?`<pre>${x.l}</pre>`:""}${x.c?`<p class="mu">${u("dg")}</p>${x.c.map((c,k)=>`<button class="opt" data-k="${k}">$ ${esc(c[0])}</button>${t.run&&t.run[k]?`<pre>${esc(c[1])}</pre>`:""}`).join("")}`:""}`;
+  if(t.st=="done")h+=`<p class="${t.ok?"g":"r"}"><b>${t.ok?u("good"):u("bad")}</b> ${t.ok?"":u("ans")+": "+"ABC"[x.a]+". "}${p(x.y)}</p>${x.scenario?`<p>${esc(t.outcome||"")}</p><b>${t.points>0?"+":""}${t.points} ${u("scorePoints")}</b>`:""}`;
+  else h+=`<p class="mu">${u("wfdesc")}</p><ol class="wf">${steps}</ol>`;
+  const cust=esc(x.w||"Customer");
+  h+=`<div class="chat"><div class="chat-h"><b>${cust}</b><span class="mu">${esc(x.p||"")}</span></div><div class="chat-body"><div class="msg in"><div class="bub">${p(x.b)}</div></div>${t.st=="done"?`<div class="msg out"><div class="bub">${esc(w.reply||"")}</div></div>`:""}</div>`;
+  if(t.st!="done")h+=`<div class="chat-chk">${rc.html}</div><div class="chat-composer"><div class="chat-tools"><button class="opt" data-tpl="reply">${u("tplUse")}</button></div><div class="chat-input"><textarea id="reply" class="reply" placeholder="${u("replyph")}">${esc(w.reply||"")}</textarea><button class="btn" id="send" ${canSend(t)?"":"disabled"}>${u("send")}</button></div>${canSend(t)?"":`<span class="mu">${u("needall")}</span>`}</div>`;
+  h+=`</div></div>`;
+  return h;
 }
 function sendTicket(){const t=S.sel;if(!t||!canSend(t))return;const late=t.st=="br",ok=t.t.f?!!t.wf.tests:t.wf.choice===t.t.a,branch=t.t.scenario?t.t.scenario.choices[t.wf.choice]:null;t.ok=ok;t.st="done";t.wf.sent=1;if(branch){t.outcome=branch.result;t.points=ok?(late?Math.max(3,Math.round(branch.score*.6)):branch.score):branch.score;S.score+=t.points}else if(ok)S.score+=late?5:10;else S.score-=5;if(ok)S.solved++;API.ev(ok?"solve":"wrong",{id:t.id,choice:t.t.f?"tests":"ABC"[t.wf.choice],points:t.points});API.sync();rS();rM();rR()}
 function lbView(){
