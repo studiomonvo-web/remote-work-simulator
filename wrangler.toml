@@ -1,7 +1,5 @@
-# Remote Work Sim — Cloudflare Workers + Assets + D1 + KV
-# Ganti dua ID di bawah dengan hasil:
-#   npx wrangler d1 create remote-work-sim
-#   npx wrangler kv namespace create SIM_KV
+# Remote Work Sim — Cloudflare Workers + Assets
+# Tanpa D1/KV: aplikasi jalan lokal pakai localStorage (lihat README).
 
 name = "remote-work-simulator"
 main = "worker.mjs"
@@ -11,9 +9,4 @@ compatibility_date = "2026-11-28"
 directory = "."
 binding = "ASSETS"
 run_worker_first = ["/api", "/api/*"]
-
-[[d1_databases]]
-binding = "SIM_DB"
-database_name = "remote-work-sim"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
 
