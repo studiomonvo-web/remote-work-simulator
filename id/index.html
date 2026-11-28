@@ -239,7 +239,7 @@ let S={view:"start",sel:null,score:0,solved:0,miss:0,day:1,sim:540,note:"",
   wf:{}, taken:{}, sent:{}, replyText:{}, choice:{}, slackRead:{}, kbRead:{},
   clOut:""};
 function save(){try{localStorage.setItem(KEY,JSON.stringify({score:S.score,solved:S.solved,miss:S.miss,note:S.note,wf:S.wf,taken:S.taken,sent:S.sent,replyText:S.replyText,choice:S.choice,slackRead:S.slackRead,kbRead:S.kbRead,clOut:S.clOut}))}catch(e){}}
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,j);if(!S.wf)S.wf={};if(!S.taken)S.taken={};if(!S.sent)S.sent={};if(!S.replyText)S.replyText={};if(!S.choice)S.choice={};if(!S.slackRead)S.slackRead={};if(!S.kbRead)S.kbRead={}}catch(e){}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,j);if(!S.wf)S.wf={};if(!S.taken)S.taken={};if(!S.sent)S.sent={};if(!S.choice)S.choice={};S.replyText={};if(!S.slackRead)S.slackRead={};if(!S.kbRead)S.kbRead={}}catch(e){}}
 const sft=()=>String(Math.floor(S.sim/60)).padStart(2,"0")+":"+String(S.sim%60).padStart(2,"0")+" ET";
 const wfOf=id=>S.wf[id]||(S.wf[id]={slack:0,kb:0,diag:0,choice:null,sent:0});
 
@@ -397,7 +397,7 @@ document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
  if(x=g("[data-wf]")){const id=x.dataset.id,k=x.dataset.wf;wfOf(id)[k]=1;if(k=="slack")S.slackRead[id]=1;if(k=="kb")S.kbRead[id]=1;save();rMain();return}
  if(x=g("[data-read]")){const t=TICKETS[0];wfOf(t.id).slack=1;S.slackRead[t.id]=1;save();rMain();return}
  if(x=g("[data-choice]")){const id=x.dataset.id;wfOf(id).choice=+x.dataset.choice;save();rMain();return}
- if(x=g("[data-tpl]")){const tid=x.dataset.tpl,t=TICKETS.find(q=>q.id===tid);if(t){S.replyText[t.id]=refundTemplate(t);save();rMain()}return}
+ if(x=g("[data-tpl]")){const tid=x.dataset.tpl,t=TICKETS.find(q=>q.id===tid);if(t){S.replyText[t.id]=templateFor(t);save();rMain()}return}
  if(g("#send")){sendTicket();return}
  if(g("#gen")){S.note=handNote();save();rMain();return}
  if(x=g("[data-cl-gen]")){genCover();return}
@@ -405,6 +405,7 @@ document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
 });
 document.addEventListener("input",e=>{if(e.target.id=="reply"&&S.sel){S.replyText[S.sel]=e.target.value;const k=$("#main .chat-chk");if(k)k.innerHTML=replyCheck(S.sel).html;const pv=$("#reply-preview");if(pv){pv.style.display=e.target.value.trim()?"":"none";const bb=pv.querySelector(".bub");if(bb)bb.textContent=e.target.value}const b=$("#send");if(b)b.disabled=!canSend(TICKETS.find(t=>t.id===S.sel));save()}if(e.target.id=="note"){S.note=e.target.value;save()}});
 document.addEventListener("change",e=>{if(e.target.id=="ticket-select"){S.sel=e.target.value;S.view="ticket";if(!S.taken[S.sel])S.taken[S.sel]=1;save();all()}});
+function templateFor(t){const map={"SC-sup-travel-refund":0,"SC-sup-dup-charge":1,"SC-sup-callback":2,"SC-sup-no-access":2,"SC-sup-voucher":0};const tpl=TEMPLATES[map[t.id]||0];const first=t.req.split(" ")[0];return (lang=="id"?tpl.idn:tpl.en).replace(/\[Name\]/g,first).replace(/\[Nama\]/g,first)}
 function refundTemplate(t){return `Hi ${t.req.split(" ")[0]},\nThanks for your patience. I've checked booking [BOOKING REF]: your outbound flight on [DATE] was canceled by the airline, and your return flight on [DATE] is still active.\nPer our policy (KB-212) you have two options:\n1) Cash refund for the canceled flight only: [AMOUNT], processed in [X] business days to your [PAYMENT METHOD].\n2) Travel voucher: [AMOUNT], valid for [X] months.\nYour return flight will NOT be changed unless you ask us to.\nPlease reply "1" or "2" by [TIME/DATE] so I can proceed.\nKind regards,\n[Your name]`}
 function handNote(){return `TICKET: ${S.sel} · P2 · open\nCUSTOMER NEED: [need]\nWHAT I DID: read Slack, checked KB-212, sent both options\nWAITING ON: customer choice (1 or 2) before 4:00 PM ET\nNEXT ACTION + DEADLINE: if cash, submit to finance before 4:00 PM ET\nDO NOT: cancel the return segment without the customer's written consent`}
 
