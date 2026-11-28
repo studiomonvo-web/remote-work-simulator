@@ -54,8 +54,9 @@ window.FORCE_LANG="en";
 const $=s=>document.querySelector(s);
 let H=location.hash.slice(1),lang=window.FORCE_LANG||(/^(en|id)$/.test(H)?H:(navigator.language||"").startsWith("id")?"id":"en");
 const bi=(en,id)=>[en,id],p=a=>a[lang=="id"?1:0];
+const tx=v=>Array.isArray(v)?p(v):v;
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const art=(en,id)=>`<pre>${esc(en)}</pre><div class="artinya"><b>Artinya:</b> ${esc(id)}</div>`;
+const art=(en,id)=>`<pre>${esc(lang=="id"?id:en)}</pre>`;
 
 /* ===== World data (English) + coach guidance (Indonesia) ===== */
 const TEAM={
@@ -133,18 +134,18 @@ const RULES=[
  {n:bi("RULE 10 · Definition of done","RULE 10 · Definisi selesai"),en:"[ ] Reply sent and meets Rule 6\n[ ] Internal note written with KB ID\n[ ] Status updated correctly\n[ ] Team informed in #cs-team (if it affects others)\n[ ] Handoff Note filled (if anything is still open)",idn:"Tiket selesai hanya jika semua kotak tercentang."}
 ];
 const GOLDEN=[
- "Cek prioritas + SLA dulu.",
- "Ambil tiket sebelum dikerjakan.",
- "Baca Slack, lalu KB, baru balas.",
- "Angka hanya dari KB, jangan ngarang.",
- "Jangan ubah milik pelanggan tanpa izin tertulis.",
- "Setiap ganti status = tulis internal note.",
- "Balasan harus punya langkah berikutnya + batas waktu."
+ bi("Check priority + SLA first.","Cek prioritas + SLA dulu."),
+ bi("Take the ticket before working.","Ambil tiket sebelum dikerjakan."),
+ bi("Read Slack, then KB, then reply.","Baca Slack, lalu KB, baru balas."),
+ bi("Numbers only from the KB, never invent.","Angka hanya dari KB, jangan ngarang."),
+ bi("Never change the customer's property without written consent.","Jangan ubah milik pelanggan tanpa izin tertulis."),
+ bi("Every status change = write an internal note.","Setiap ganti status = tulis internal note."),
+ bi("A reply must have a next step + deadline.","Balasan harus punya langkah berikutnya + batas waktu.")
 ];
 const SCORING={
- base:[["Context (baca Slack + tiket)","10"],["Policy + KB ID","25"],["Path decision (A/B/C)","20"],["Customer reply","25"],["Team update + handoff","15"],["Speed / SLA","5"]],
- cut:[["Angka tidak sesuai KB","−15"],["Sentuh hal tanpa izin","−20"],["SLA lewat","−10"],["Eskalasi tanpa data","−10"],["Reply tanpa nama / next step","−5"],["Status loncat / salah urutan","−5"],["Balas tiket belum di-Take","−10"],["Ganti status tanpa internal note","−5"],["Prioritas diubah tanpa tanya Sarah","−10"],["Solved tanpa balasan","−15"],["Data pelanggan di tempat salah","−20"]],
- bonus:bi("Semua 5 elemen balasan + KB ID + tepat waktu","All 5 reply elements + KB ID + on time")+" +10"
+ base:[[bi("Context (read Slack + ticket)","Context (baca Slack + tiket)"),"10"],[bi("Policy + KB ID","Policy + KB ID"),"25"],[bi("Path decision (A/B/C)","Path decision (A/B/C)"),"20"],[bi("Customer reply","Customer reply"),"25"],[bi("Team update + handoff","Team update + handoff"),"15"],[bi("Speed / SLA","Speed / SLA"),"5"]],
+ cut:[[bi("Numbers not matching the KB","Angka tidak sesuai KB"),"−15"],[bi("Touched something without consent","Sentuh hal tanpa izin"),"−20"],[bi("SLA missed","SLA lewat"),"−10"],[bi("Escalation without data","Eskalasi tanpa data"),"−10"],[bi("Reply without name / next step","Reply tanpa nama / next step"),"−5"],[bi("Status skipped / wrong order","Status loncat / salah urutan"),"−5"],[bi("Reply to a ticket not taken","Balas tiket belum di-Take"),"−10"],[bi("Status change without internal note","Ganti status tanpa internal note"),"−5"],[bi("Priority changed without asking Sarah","Prioritas diubah tanpa tanya Sarah"),"−10"],[bi("Solved without reply sent","Solved tanpa balasan"),"−15"],[bi("Customer data shared in wrong place","Data pelanggan di tempat salah"),"−20"]],
+ bonus:bi("All 5 reply elements + KB ID + on time","Semua 5 elemen balasan + KB ID + tepat waktu")+" +10"
 };
 const PUSHBACK=[
  bi("Balasan tanpa KB ID → Sarah: \"Where does this number come from? Please cite the KB ID.\"","Reply without KB ID → Sarah: \"Where does this number come from? Please cite the KB ID.\""),
@@ -157,23 +158,23 @@ const PUSHBACK=[
  bi("Pelanggan diam 24 jam → \"No reply from customer yet. Time for a reminder.\"","Customer silent 24 hrs → \"No reply from customer yet. Time for a reminder.\"")
 ];
 const GLOSSARY=[
- ["SLA","Service Level Agreement — the deadline for a ticket."],
- ["ETA","Estimated time — when you will deliver."],
- ["Handoff","Shift handover note for the next person."],
- ["KB","Knowledge base article with the official steps."],
- ["Escalation","Raising an issue to a higher tier with evidence."],
- ["Blocker","Something stopping progress; report it early."],
- ["P1 / P2","Priority levels; P1 most urgent (15 min first reply)."],
- ["ET","US Eastern Time (Skyline Travel support timezone)."]
+ ["SLA",bi("Service Level Agreement — the deadline for a ticket.","Service Level Agreement — tenggat waktu tiket.")],
+ ["ETA",bi("Estimated time — when you will deliver.","Estimasi waktu — kapan kamu mengirim.")],
+ ["Handoff",bi("Shift handover note for the next person.","Catatan serah terima untuk orang berikutnya.")],
+ ["KB",bi("Knowledge base article with the official steps.","Artikel basis pengetahuan berisi langkah resmi.")],
+ ["Escalation",bi("Raising an issue to a higher tier with evidence.","Menaikkan isu ke tingkat atas dengan bukti.")],
+ ["Blocker",bi("Something stopping progress; report it early.","Sesuatu yang menghambat; laporkan lebih awal.")],
+ ["P1 / P2",bi("Priority levels; P1 most urgent (15 min first reply).","Tingkat prioritas; P1 paling gawat (balas 15 menit).")],
+ ["ET",bi("US Eastern Time (Skyline Travel support timezone).","US Eastern Time (zona waktu support Skyline Travel).")]
 ];
 const ESC_CHECK=[
- "Ticket ID + priority",
- "Impact (who / how many)",
- "Evidence (transaction ID / time / log)",
- "What you checked so far",
- "What you need (fix / decision)",
- "Deadline in ET",
- "Set status to Pending Internal + tell customer next update time"
+ bi("Ticket ID + priority","ID tiket + prioritas"),
+ bi("Impact (who / how many)","Dampak (siapa / berapa)"),
+ bi("Evidence (transaction ID / time / log)","Bukti (transaction ID / waktu / log)"),
+ bi("What you checked so far","Apa yang sudah dicek"),
+ bi("What you need (fix / decision)","Yang kamu butuh (perbaikan / keputusan)"),
+ bi("Deadline in ET","Tenggat dalam ET"),
+ bi("Set status to Pending Internal + tell customer next update time","Set status Pending Internal + kabari kapan update berikutnya")
 ];
 const POLITE=[
  ["Opening","Hello [Name], thanks for reaching out."],
@@ -184,18 +185,18 @@ const POLITE=[
  ["Closing","Kind regards, [Your name]"]
 ];
 const START_STEPS=[
- "BACA Slack → tulis: WHO / NEED / DEADLINE (SLA + 4:00 PM ET) / RISK.",
- "CARI KB → salin angka persis dari KB, jangan mengarang.",
- "CEK bukti → outbound canceled, return still valid. Jangan simpulkan \"semua dibatalkan\".",
- "PUTUSKAN jalur → A balas / B tanya dulu / C eskalasi. Tulis \"Decision: [A/B/C] because [alasan].\"",
- "BALAS pelanggan → pakai template, semua [ ] terisi.",
- "LAPOR ke Slack → pakai Team update template.",
- "CATAT handoff → pakai Handoff template."
+ bi("Read Slack → write: WHO / NEED / DEADLINE (SLA + 4:00 PM ET) / RISK.","BACA Slack → tulis: WHO / NEED / DEADLINE (SLA + 4:00 PM ET) / RISK."),
+ bi("Find the KB → copy exact numbers from the KB, never invent.","CARI KB → salin angka persis dari KB, jangan mengarang."),
+ bi("Check evidence → outbound canceled, return still valid. Don't conclude \"all canceled\".","CEK bukti → outbound dibatalkan, pulang masih valid. Jangan simpulkan \"semua dibatalkan\"."),
+ bi("Decide path → A reply / B ask first / C escalate. Write \"Decision: [A/B/C] because [reason]\".","PUTUSKAN jalur → A balas / B tanya dulu / C eskalasi. Tulis \"Decision: [A/B/C] because [alasan].\""),
+ bi("Reply the customer → use the template, fill every [ ].","BALAS pelanggan → pakai template, semua [ ] terisi."),
+ bi("Report to Slack → use the Team update template.","LAPOR ke Slack → pakai Team update template."),
+ bi("Log handoff → use the Handoff template.","CATAT handoff → pakai Handoff template.")
 ];
 const LARANGAN=[
- "Jangan mengarang angka di luar KB.",
- "Jangan ubah milik pelanggan tanpa izin tertulis.",
- "Jangan balas sebelum baca Slack + KB."
+ bi("Never invent numbers outside the KB.","Jangan mengarang angka di luar KB."),
+ bi("Never change the customer's property without written consent.","Jangan ubah milik pelanggan tanpa izin tertulis."),
+ bi("Never reply before reading Slack + KB.","Jangan balas sebelum baca Slack + KB.")
 ];
 
 /* 5 queue tickets (western names, ET, USD) */
@@ -280,20 +281,20 @@ function all(){rTop();rSide();rMain();rRight()}
 
 /* Views */
 function startView(){
- return card(bi("Start Here","Mulai di sini"),`<p class="mu">${bi("Ikuti urutan ini untuk setiap tiket. Dunia kerja = English, arahan = Indonesia.","Follow this order for every ticket. Work world = English, guidance = Indonesia.")}</p><ol class="wf">${START_STEPS.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`)+
- card(bi("3 Larangan","3 Larangan"),`<ul>${LARANGAN.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`)+
+ return card(bi("Start Here","Mulai di sini"),`<p class="mu">${bi("Ikuti urutan ini untuk setiap tiket. Dunia kerja = English, arahan = Indonesia.","Follow this order for every ticket. Work world = English, guidance = Indonesia.")}</p><ol class="wf">${START_STEPS.map(s=>`<li>${esc(p(s))}</li>`).join("")}</ol>`)+
+ card(bi("3 Larangan","3 Larangan"),`<ul>${LARANGAN.map(s=>`<li>${esc(p(s))}</li>`).join("")}</ul>`)+
  card(bi("Featured ticket","Tiket unggulan"),`<p>${bi("Mulai dari tiket SC-sup-travel-refund di Ticket Queue.","Start with ticket SC-sup-travel-refund in the Ticket Queue.")}</p><button class="btn" data-open="SC-sup-travel-refund">${bi("Buka tiket","Open ticket")}</button>`);
 }
 function rulesView(){
  return card(bi("Ticket Rules · Skyline Travel Co. Support","Ticket Rules · Skyline Travel Co. Support"),RULES.map(r=>`<details><summary>${p(r.n)}</summary>${art(r.en,r.idn)}</details>`).join(""))+
- card(bi("7 Golden Rules (card above Ticket View)","7 Golden Rules (kartu di atas Ticket View)"),`<ol>${GOLDEN.map(g=>`<li>${esc(g)}</li>`).join("")}</ol>`)+
- card(bi("Scoring (100)","Skor (100)"),`<div class="tw"><table><tr><th>${bi("Component","Komponen")}</th><th>${bi("Points","Poin")}</th></tr>${SCORING.base.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join("")}</table></div><p class="mu" style="margin-top:8px"><b>${bi("Potongan","Potongan")}</b></p><div class="tw"><table><tr><th>${bi("Mistake","Kesalahan")}</th><th>${bi("Points","Poin")}</th></tr>${SCORING.cut.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join("")}</table></div><p class="g" style="margin-top:8px"><b>${bi("Bonus","Bonus")}</b> ${esc(SCORING.bonus)}</p>`)+
+ card(bi("7 Golden Rules (card above Ticket View)","7 Golden Rules (kartu di atas Ticket View)"),`<ol>${GOLDEN.map(g=>`<li>${esc(p(g))}</li>`).join("")}</ol>`)+
+ card(bi("Scoring (100)","Skor (100)"),`<div class="tw"><table><tr><th>${bi("Component","Komponen")}</th><th>${bi("Points","Poin")}</th></tr>${SCORING.base.map(x=>`<tr><td>${esc(p(x[0]))}</td><td>${esc(x[1])}</td></tr>`).join("")}</table></div><p class="mu" style="margin-top:8px"><b>${bi("Potongan","Potongan")}</b></p><div class="tw"><table><tr><th>${bi("Mistake","Kesalahan")}</th><th>${bi("Points","Poin")}</th></tr>${SCORING.cut.map(x=>`<tr><td>${esc(p(x[0]))}</td><td>${esc(x[1])}</td></tr>`).join("")}</table></div><p class="g" style="margin-top:8px"><b>${bi("Bonus","Bonus")}</b> ${esc(SCORING.bonus)}</p>`)+
  card(bi("Automatic pushback","Pushback otomatis"),`<ul>${PUSHBACK.map(x=>`<li>${esc(p(x))}</li>`).join("")}</ul>`);
 }
 function queueView(){
  return `<p class="mu">${bi("Ambil tiket sebelum dikerjakan. Hanya menu ★ yang wajib di setiap tiket.","Take a ticket before working. Only ★ menus are required in every ticket.")}</p><div class="tw"><table><tr>${["id","pri","subject","requester","sla","status"].map(k=>`<th>${k.toUpperCase()}</th>`).join("")}</tr>${TICKETS.map(t=>`<tr data-open="${t.id}" class="${S.sel===t.id?"on":""}"><td>${t.id}</td><td>${t.pri}</td><td>${esc(p(t.sub))}</td><td>${esc(t.req)}</td><td>${t.sla}m</td><td>${S.sent[t.id]?bi("solved","selesai"):(S.taken[t.id]?bi("open","terbuka"):bi("new","baru"))}</td></tr>`).join("")}</table></div>`;
 }
-function goldenCard(){return card(bi("7 Golden Rules","7 Golden Rules"),`<ol>${GOLDEN.map(g=>`<li>${esc(g)}</li>`).join("")}</ol>`)}
+function goldenCard(){return card(bi("7 Golden Rules","7 Golden Rules"),`<ol>${GOLDEN.map(g=>`<li>${esc(p(g))}</li>`).join("")}</ol>`)}
 function replyCheck(id,t){
  const txt=(S.replyText[id]||"").trim(),low=txt.toLowerCase();
  const greet=/(hi|hello|dear|thanks|thank you|halo|terima kasih)/i.test(txt);
@@ -330,17 +331,17 @@ function slackView(ch){
 }
 function dmView(who){
  const m=DM[who]||[];const t=TEAM[who];
- return card(p(t.role),m.map(x=>`<div class="m"><b>${esc(x.w)}</b>${esc(p(x.m))}</div>`).join(""));
+ return card(tx(t.role),m.map(x=>`<div class="m"><b>${esc(x.w)}</b>${esc(tx(x.m))}</div>`).join(""));
 }
 function handView(){
- return card(bi("Handoff Note","Catatan Serah Terima"),`<p class="mu">${bi("Pakai template 6 baris; pembaca tidak perlu bertanya lagi (KB-502).","Use the 6-line template; the reader must not need to ask (KB-502).")}</p><pre>${esc(p(SLACKTPL[5].en))}</pre><textarea id="note">${esc(S.note)}</textarea><button class="btn" id="gen">${bi("Buat draf","Generate draft")}</button>`);
+ return card(bi("Handoff Note","Catatan Serah Terima"),`<p class="mu">${bi("Pakai template 6 baris; pembaca tidak perlu bertanya lagi (KB-502).","Use the 6-line template; the reader must not need to ask (KB-502).")}</p><pre>${esc(lang=="id"?SLACKTPL[5].idn:SLACKTPL[5].en)}</pre><textarea id="note">${esc(S.note)}</textarea><button class="btn" id="gen">${bi("Buat draf","Generate draft")}</button>`);
 }
 function kbView(){return card(bi("Knowledge Base","Basis Pengetahuan"),KB.map(k=>`<details><summary>${k.id} · ${p(k.t)}</summary>${art(k.en,k.idn)}</details>`).join(""))}
 function tplView(){return card(bi("Customer Reply Templates","Template Balasan Pelanggan"),`<p class="mu">${bi("Salin versi English, baca versi Indonesia (Artinya).","Copy the English version, read the Indonesian (Artinya).")}</p>`+TEMPLATES.map(x=>`<details><summary>${p(x.t)}</summary>${art(x.en,x.idn)}</details>`).join(""))}
 function slacktplView(){return card(bi("Slack & DM Templates","Template Slack & DM"),SLACKTPL.map(x=>`<details><summary>${p(x.t)}</summary>${art(x.en,x.idn)}</details>`).join(""))}
-function glossaryView(){return card(bi("Glossary","Glosarium"),`<div class="tw"><table><tr><th>Term</th><th>${bi("Meaning","Arti")}</th></tr>${GLOSSARY.map(g=>`<tr><td><b>${g[0]}</b></td><td>${esc(g[1])}</td></tr>`).join("")}</table></div>`)}
-function escalView(){return card(bi("Escalation Checklist","Checklist Eskalasi"),`<p class="mu">${bi("Eskalasi hanya jika (a) tidak punya akses, (b) banyak pelanggan, (c) SLA >50% tanpa solusi (KB-401).","Escalate only if (a) no access, (b) many customers, (c) SLA >50% with no solution (KB-401).")}</p><ul>${ESC_CHECK.map(s=>`<li>${esc(s)}</li>`).join("")}</ul><pre>${esc(p(SLACKTPL[1].en))}</pre><div class="artinya"><b>Artinya:</b> ${esc(p(SLACKTPL[1].idn))}</div>`)}
-function politeView(){return card(bi("Polite Phrases","Frasa Sopan"),`<div class="tw"><table><tr><th>${bi("Use","Guna")}</th><th>English</th></tr>${POLITE.map(g=>`<tr><td><b>${esc(p(g[0]))}</b></td><td>${esc(g[1])}</td></tr>`).join("")}</table></div>`)}
+function glossaryView(){return card(bi("Glossary","Glosarium"),`<div class="tw"><table><tr><th>Term</th><th>${bi("Meaning","Arti")}</th></tr>${GLOSSARY.map(g=>`<tr><td><b>${g[0]}</b></td><td>${esc(p(g[1]))}</td></tr>`).join("")}</table></div>`)}
+function escalView(){return card(bi("Escalation Checklist","Checklist Eskalasi"),`<p class="mu">${bi("Eskalasi hanya jika (a) tidak punya akses, (b) banyak pelanggan, (c) SLA >50% tanpa solusi (KB-401).","Escalate only if (a) no access, (b) many customers, (c) SLA >50% with no solution (KB-401).")}</p><ul>${ESC_CHECK.map(s=>`<li>${esc(p(s))}</li>`).join("")}</ul><pre>${esc(lang=="id"?SLACKTPL[1].idn:SLACKTPL[1].en)}</pre>`)}
+function politeView(){return card(bi("Polite Phrases","Frasa Sopan"),`<div class="tw"><table><tr><th>${bi("Use","Guna")}</th><th>English</th></tr>${POLITE.map(g=>`<tr><td><b>${esc(tx(g[0]))}</b></td><td>${esc(g[1])}</td></tr>`).join("")}</table></div>`)}
 function scenariosView(){
  const list=window.SIM_SCENARIOS||[];
  if(!list.length)return card(bi("Scenario Library","Perpustakaan Skenario"),`<p class="mu">${bi("Belum ada skenario dimuat.","No scenarios loaded.")}</p>`);
