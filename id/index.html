@@ -236,10 +236,10 @@ const MENU=[
 /* ===== State ===== */
 const KEY="skyline-sim-v1";
 let S={view:"start",sel:null,score:0,solved:0,miss:0,day:1,sim:540,note:"",
-  wf:{}, taken:{}, sent:{}, replyText:{}, choice:{}, slackRead:{}, kbRead:{}, thread:{},
+  wf:{}, taken:{}, sent:{}, replyText:{}, choice:{}, slackRead:{}, kbRead:{}, thread:{}, interview:{},
   clOut:""};
-function save(){try{localStorage.setItem(KEY,JSON.stringify({score:S.score,solved:S.solved,miss:S.miss,note:S.note,wf:S.wf,taken:S.taken,sent:S.sent,replyText:S.replyText,choice:S.choice,slackRead:S.slackRead,kbRead:S.kbRead,thread:S.thread,clOut:S.clOut}))}catch(e){}}
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,j);if(!S.wf)S.wf={};if(!S.taken)S.taken={};S.sent={};if(!S.choice)S.choice={};S.replyText={};if(!S.slackRead)S.slackRead={};if(!S.kbRead)S.kbRead={};if(!S.thread)S.thread={}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({score:S.score,solved:S.solved,miss:S.miss,note:S.note,wf:S.wf,taken:S.taken,sent:S.sent,replyText:S.replyText,choice:S.choice,slackRead:S.slackRead,kbRead:S.kbRead,thread:S.thread,interview:S.interview,clOut:S.clOut}))}catch(e){}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,j);if(!S.wf)S.wf={};if(!S.taken)S.taken={};S.sent={};if(!S.choice)S.choice={};S.replyText={};if(!S.slackRead)S.slackRead={};if(!S.kbRead)S.kbRead={};if(!S.thread)S.thread={};if(!S.interview)S.interview={}}catch(e){}}
 const sft=()=>String(Math.floor(S.sim/60)).padStart(2,"0")+":"+String(S.sim%60).padStart(2,"0")+" ET";
 const wfOf=id=>S.wf[id]||(S.wf[id]={slack:0,kb:0,diag:0,choice:null,sent:0});
 
@@ -377,7 +377,13 @@ function interviewView(){
   bi("What do you do when you don't know the answer?","Apa yang kamu lakukan saat tidak tahu jawabannya?"),
   bi("Walk me through your handoff note.","Jelaskan alur catatan serah terimamu.")
  ];
- return card(bi("Interview Practice","Latihan Wawancara"),`<p class="mu">${bi("Answer in English. Use: Situation → Action → Result.","Jawab dalam English. Gunakan struktur: Situation → Action → Result.")}</p><ol>${qs.map(q=>`<li>${p(q)}</li>`).join("")}</ol>`);
+ const model=[
+  bi("I stayed calm, apologized once, confirmed the facts, took ownership, and gave a clear next step with an ETA. I kept the customer updated until it was resolved.","Saya tetap tenang, minta maaf sekali, konfirmasi fakta, ambil alih, dan beri langkah berikutnya + ETA. Saya terus kabari sampai selesai."),
+  bi("P1 first (money/safety or many customers, first reply within 15 min), then P2 (one customer blocked, deadline today, reply within 30 min). I check priority and SLA before working.","P1 dulu (uang/keselamatan atau banyak pelanggan, balas 15 menit), lalu P2 (satu pelanggan terhambat, deadline hari ini, balas 30 menit). Saya cek prioritas + SLA sebelum kerja."),
+  bi("I never guess. I check the KB, ask the KB owner or escalate with evidence (ticket ID, impact, what I checked), and tell the customer when the next update will come.","Saya tidak menebak. Saya cek KB, tanya pemilik KB atau eskalasi dengan bukti (ID tiket, dampak, yang sudah dicek), dan kabari pelanggan kapan update berikutnya."),
+  bi("I use the 6-line template: ticket, customer need, what I did, waiting on, next action + deadline, and what not to do. The reader should not need to ask questions.","Saya pakai template 6 baris: tiket, kebutuhan pelanggan, yang sudah dilakukan, menunggu, langkah berikutnya + tenggat, dan yang jangan dilakukan. Pembaca tidak perlu bertanya.")
+ ];
+ return card(bi("Interview Practice","Latihan Wawancara"),`<p class="mu">${bi("Answer in English. Use: Situation → Action → Result. Your answers are saved.","Jawab dalam English. Gunakan: Situation → Action → Result. Jawabanmu tersimpan.")}</p>`+qs.map((q,i)=>`<div class="cd"><h3>${i+1}. ${p(q)}</h3><textarea class="iv-ans" data-i="${i}" placeholder="${bi("Type your answer in English…","Tulis jawabanmu dalam English…")}">${esc(S.interview[i]||"")}</textarea><details><summary>${bi("Model answer","Contoh jawaban")}</summary>${art(model[i][0],model[i][1])}</details></div>`).join(""));
 }
 
 /* ===== Actions ===== */
@@ -423,7 +429,7 @@ document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
  if(x=g("[data-cl-gen]")){genCover();return}
  if(x=g("[data-cl-copy]")){if(navigator.clipboard&&S.clOut){navigator.clipboard.writeText(S.clOut);x.textContent=bi("Tersalin","Copied");setTimeout(()=>x.textContent=bi("Copy","Salin"),1200)}return}
 });
-document.addEventListener("input",e=>{if(e.target.id=="reply"&&S.sel){S.replyText[S.sel]=e.target.value;const k=$("#main .chat-chk");if(k)k.innerHTML=replyCheck(S.sel).html;const pv=$("#reply-preview");if(pv){pv.style.display=e.target.value.trim()?"":"none";const bb=pv.querySelector(".bub");if(bb)bb.textContent=e.target.value}const b=$("#send");if(b)b.disabled=!canSend(TICKETS.find(t=>t.id===S.sel));save()}if(e.target.id=="note"){S.note=e.target.value;save()}});
+document.addEventListener("input",e=>{if(e.target.id=="reply"&&S.sel){S.replyText[S.sel]=e.target.value;const k=$("#main .chat-chk");if(k)k.innerHTML=replyCheck(S.sel).html;const pv=$("#reply-preview");if(pv){pv.style.display=e.target.value.trim()?"":"none";const bb=pv.querySelector(".bub");if(bb)bb.textContent=e.target.value}const b=$("#send");if(b)b.disabled=!canSend(TICKETS.find(t=>t.id===S.sel));save()}if(e.target.id=="note"){S.note=e.target.value;save()}if(e.target.classList&&e.target.classList.contains("iv-ans")){S.interview[e.target.dataset.i]=e.target.value;save()}});
 document.addEventListener("change",e=>{if(e.target.id=="ticket-select"){S.sel=e.target.value;S.view="ticket";if(!S.taken[S.sel])S.taken[S.sel]=1;save();all()}});
 function templateFor(t){const first=t.req.split(" ")[0];const th=S.thread[t.id]||[];const ongoing=th.some(m=>m.d=="out");
  if(ongoing){const en="Hi "+first+", thanks for the update. I've noted that and will proceed with the next step by [TIME ET]. I'll confirm as soon as it's done.\nKind regards,\n[Your name]";const idn="Halo "+first+", terima kasih atas kabarnya. Saya sudah mencatat dan akan lanjut dengan langkah berikutnya sebelum [WAKTU ET]. Saya konfirmasi begitu selesai.\nSalam,\n[Nama Anda]";return lang=="id"?idn:en}
