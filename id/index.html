@@ -236,10 +236,10 @@ const MENU=[
 /* ===== State ===== */
 const KEY="skyline-sim-v1";
 let S={view:"start",sel:null,score:0,solved:0,miss:0,day:1,sim:540,note:"",
-  wf:{}, taken:{}, sent:{}, replyText:{}, choice:{}, slackRead:{}, kbRead:{},
+  wf:{}, taken:{}, sent:{}, replyText:{}, choice:{}, slackRead:{}, kbRead:{}, thread:{},
   clOut:""};
-function save(){try{localStorage.setItem(KEY,JSON.stringify({score:S.score,solved:S.solved,miss:S.miss,note:S.note,wf:S.wf,taken:S.taken,sent:S.sent,replyText:S.replyText,choice:S.choice,slackRead:S.slackRead,kbRead:S.kbRead,clOut:S.clOut}))}catch(e){}}
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,j);if(!S.wf)S.wf={};if(!S.taken)S.taken={};S.sent={};if(!S.choice)S.choice={};S.replyText={};if(!S.slackRead)S.slackRead={};if(!S.kbRead)S.kbRead={}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({score:S.score,solved:S.solved,miss:S.miss,note:S.note,wf:S.wf,taken:S.taken,sent:S.sent,replyText:S.replyText,choice:S.choice,slackRead:S.slackRead,kbRead:S.kbRead,thread:S.thread,clOut:S.clOut}))}catch(e){}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,j);if(!S.wf)S.wf={};if(!S.taken)S.taken={};S.sent={};if(!S.choice)S.choice={};S.replyText={};if(!S.slackRead)S.slackRead={};if(!S.kbRead)S.kbRead={};if(!S.thread)S.thread={}}catch(e){}}
 const sft=()=>String(Math.floor(S.sim/60)).padStart(2,"0")+":"+String(S.sim%60).padStart(2,"0")+" ET";
 const wfOf=id=>S.wf[id]||(S.wf[id]={slack:0,kb:0,diag:0,choice:null,sent:0});
 
@@ -318,7 +318,7 @@ function ticketView(){
   `<ol class="wf">${stepsFor(t).map((s,i)=>`<li class="${s.done?"done":""}"><span class="tag">${s.tag}</span><b>${esc(p(s.goal))}</b><small><b>DO:</b> ${esc(p(s.do))}<br><b>WRITE:</b> ${esc(p(s.write))}<br><b>DON'T:</b> ${esc(p(s.dont))}<br><b>PASS IF:</b> ${esc(p(s.pass))}</small><div class="act">${s.btn}</div></li>`).join("")}
   <li><span class="tag">WRITE</span><b>${bi("Choose path (A/B/C)","Pilih jalur (A/B/C)")}</b><small><b>GOAL:</b> ${bi("Decide with evidence.","Putuskan dengan bukti.")}<br><b>PASS IF:</b> ${bi("Path matches the KB.","Jalur cocok dengan KB.")}</small><div class="act">${(t.options||[]).map((o,i)=>`<button class="opt" data-choice="${i}" data-id="${t.id}" style="${w.choice===i?"outline:2px solid var(--ac)":""}">${"ABC"[i]}. ${esc(p(o))}</button>`).join("")}</div></li></ol></div>`;
  const cust=t.req;
- let chat=`<div class="chat"><div class="chat-h"><b>${esc(cust)}</b><span class="mu">${t.pri} · ${t.sla}m SLA</span></div><div class="chat-body"><div class="msg in"><div class="bub">${esc(t.body)}</div></div>${S.sent[t.id]?`<div class="msg out"><div class="bub">${esc(S.replyText[t.id]||"")}</div></div>`:`<div class="msg out" id="reply-preview" ${(S.replyText[t.id]||"").trim()?"":"style=\"display:none\""}><div class="bub">${esc(S.replyText[t.id]||"")}</div></div>`}</div>`;
+ let chat=`<div class="chat"><div class="chat-h"><b>${esc(cust)}</b><span class="mu">${t.pri} · ${t.sla}m SLA</span></div><div class="chat-body">${threadHtml(t)}${!S.sent[t.id]?`<div class="msg out" id="reply-preview" ${(S.replyText[t.id]||"").trim()?"":"style=\"display:none\""}><div class="bub">${esc(S.replyText[t.id]||"")}</div></div>`:""}</div>`;
  chat+=`<div class="chat-chk">${rc.html}</div><div class="chat-composer"><div class="chat-tools"><button class="opt" data-tpl="${t.id}">${bi("Use template","Pakai template")}</button><button class="opt" data-take="${t.id}">${S.taken[t.id]?bi("Taken","Sudah diambil"):bi("Take ticket","Ambil tiket")}</button></div><div class="chat-input"><textarea id="reply" class="reply" placeholder="${bi("Write the English reply to the customer…","Tulis balasan English ke pelanggan…")}">${esc(S.replyText[t.id]||"")}</textarea><button class="btn" id="send" ${canSend(t)?"":"disabled"}>${bi("Send reply","Kirim balasan")}</button></div>${canSend(t)?"":`<span class="mu">${bi("Write a reply (greeting + detail + next step/ETA, min 40) or click Use template.","Tulis balasan (sapa + detail + langkah/ETA, min 40) atau klik Pakai template.")}</span>`}</div>`;
  chat+=`</div>`;
  return `<div class="ticket-grid"><div class="tcol">${left}</div><div class="tcol chatcol">${chat}</div></div>`;
@@ -371,12 +371,22 @@ function interviewView(){
 }
 
 /* ===== Actions ===== */
+const FOLLOW=[
+ "Hi, any update on this? I still need it resolved today.",
+ "Can you confirm the amount and the timeline?",
+ "Thanks — I'm waiting for the next step and an ETA.",
+ "I want the cash refund but I'm keeping my return flight.",
+ "Just checking in, please let me know the status."
+];
+function ensureThread(t){if(!S.thread[t.id])S.thread[t.id]=[{d:"in",t:t.body}];return S.thread[t.id]}
+function threadHtml(t){return ensureThread(t).map(m=>`<div class="msg ${m.d}"><div class="bub">${esc(m.t)}</div></div>`).join("")}
+function autoIncoming(id){const t=TICKETS.find(x=>x.id===id);if(!t)return;ensureThread(t);const pool=(id=="SC-sup-travel-refund")?["I want the cash refund but I'm keeping my return flight.",...FOLLOW]:FOLLOW;S.thread[id].push({d:"in",t:pool[Math.floor(Math.random()*pool.length)]});save();if(S.view=="ticket"&&S.sel==id){const ae=document.activeElement;if(!(ae&&ae.id=="reply"))rMain()}}
 function sendTicket(){const t=TICKETS.find(x=>x.id===S.sel);if(!t||!canSend(t))return;
  const w=wfOf(t.id),ok=w.choice===t.answer,wasSent=!!S.sent[t.id];
- S.sent[t.id]=1;S.replyText[t.id]=S.replyText[t.id]||"";
+ ensureThread(t);S.thread[t.id].push({d:"out",t:(S.replyText[t.id]||"").trim()});
+ S.sent[t.id]=1;S.replyText[t.id]="";
  if(!wasSent){if(ok){S.solved++;S.score+=t.pri=="P1"?15:10}else{S.score-=5}}
- // pushback after send
- if(ok&&t.id=="SC-sup-travel-refund")setTimeout(()=>alert("Customer: \"I want the cash refund but I'm keeping my return flight.\" (reply again)"),300);
+ const id=t.id;setTimeout(()=>autoIncoming(id),5000);
  save();all();
 }
 function genCover(){const v=id=>{const el=document.getElementById(id);return el?el.value.trim():""};
@@ -411,6 +421,7 @@ function handNote(){return `TICKET: ${S.sel} · P2 · open\nCUSTOMER NEED: [need
 
 /* clock */
 setInterval(()=>{if(S.sim<1020)S.sim++;const c=$("#clk");if(c)c.textContent=sft()},4000);
+setInterval(()=>{const ae=document.activeElement;if(S.view=="ticket"&&S.sel&&!(ae&&ae.id=="reply")&&Math.random()<0.6)autoIncoming(S.sel)},7000);
 
 load();all();
 </script></body></html>
