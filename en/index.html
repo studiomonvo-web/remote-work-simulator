@@ -323,7 +323,7 @@ function ticketView(){
  chat+=`</div>`;
  return `<div class="ticket-grid"><div class="tcol">${left}</div><div class="tcol chatcol">${chat}</div></div>`;
 }
-function canSend(t){if(!t)return false;return replyCheck(t.id,t).ok}
+function canSend(t){if(!t)return false;return !!(S.replyText[t.id]||"").trim()}
 function slackView(ch){
  const msgs=SLACK[ch]||[];
  return card("#"+ch,msgs.map(m=>`<div class="m"><b>${esc(m.w)}</b>${esc(m.m)}</div>`).join("")||`<span class="mu">—</span>`)+
