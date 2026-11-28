@@ -436,7 +436,7 @@ const FOLLOW=[
 ];
 function ensureThread(t){if(!S.thread[t.id])S.thread[t.id]=[{d:"in",t:t.body}];return S.thread[t.id]}
 function threadHtml(t){return ensureThread(t).map(m=>`<div class="msg ${m.d}"><div class="bub">${esc(m.t)}</div></div>`).join("")}
-function autoIncoming(id){const t=TICKETS.find(x=>x.id===id);if(!t)return;ensureThread(t);const pool=(id=="SC-sup-travel-refund")?["I want the cash refund but I'm keeping my return flight.",...FOLLOW]:FOLLOW;S.thread[id].push({d:"in",t:pool[Math.floor(Math.random()*pool.length)]});save();if(S.view=="ticket"&&S.sel==id){const ae=document.activeElement;if(!(ae&&ae.id=="reply"))rMain()}}
+function autoIncoming(id){const t=TICKETS.find(x=>x.id===id);if(!t)return;ensureThread(t);if(S.thread[id].length>=14)return;const pool=(id=="SC-sup-travel-refund")?["I want the cash refund but I'm keeping my return flight.",...FOLLOW]:FOLLOW;S.thread[id].push({d:"in",t:pool[Math.floor(Math.random()*pool.length)]});save();if(S.view=="ticket"&&S.sel==id){const ae=document.activeElement;if(!(ae&&ae.id=="reply"))rMain()}}
 function sendTicket(){const t=TICKETS.find(x=>x.id===S.sel);if(!t||!canSend(t))return;
  const w=wfOf(t.id),ok=w.choice===t.answer,wasSent=!!S.sent[t.id];
  ensureThread(t);S.thread[t.id].push({d:"out",t:(S.replyText[t.id]||"").trim()});
@@ -480,7 +480,7 @@ function handNote(){return `TICKET: ${S.sel} · P2 · open\nCUSTOMER NEED: [need
 
 /* clock */
 setInterval(()=>{if(S.sim<1020)S.sim++;const c=$("#clk");if(c)c.textContent=sft()},4000);
-setInterval(()=>{const ae=document.activeElement;const th=S.sel?(S.thread[S.sel]||[]):[];if(S.view=="ticket"&&S.sel&&th.some(m=>m.d=="out")&&!(ae&&ae.id=="reply")&&Math.random()<0.6)autoIncoming(S.sel)},7000);
+setInterval(()=>{const ae=document.activeElement;const th=S.sel?(S.thread[S.sel]||[]):[];const last=th[th.length-1];if(S.view=="ticket"&&S.sel&&last&&last.d=="out"&&!(ae&&ae.id=="reply")&&Math.random()<0.5)autoIncoming(S.sel)},20000);
 
 load();all();
 </script></body></html>
