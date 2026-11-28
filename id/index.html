@@ -318,11 +318,11 @@ function ticketView(){
  h+=`</div>`;
  const cust=t.req;
  h+=`<div class="chat"><div class="chat-h"><b>${esc(cust)}</b><span class="mu">${t.pri} · ${t.sla}m SLA</span></div><div class="chat-body"><div class="msg in"><div class="bub">${esc(t.body)}</div></div>${S.sent[t.id]?`<div class="msg out"><div class="bub">${esc(S.replyText[t.id]||"")}</div></div>`:""}</div>`;
- if(!S.sent[t.id])h+=`<div class="chat-chk">${rc.html}</div><div class="chat-composer"><div class="chat-tools"><button class="opt" data-tpl="${t.id}">${bi("Pakai template","Use template")}</button><button class="opt" data-take="${t.id}">${S.taken[t.id]?bi("Sudah diambil","Taken"):bi("Take ticket","Ambil tiket")}</button></div><div class="chat-input"><textarea id="reply" class="reply" placeholder="${bi("Tulis balasan English ke pelanggan…","Write the English reply to the customer…")}">${esc(S.replyText[t.id]||"")}</textarea><button class="btn" id="send" ${canSend(t)?"":"disabled"}>${bi("Kirim balasan","Send reply")}</button></div>${canSend(t)?"":`<span class="mu">${bi("Selesaikan langkah Slack + KB + pilih jalur dulu.","Complete Slack + KB steps and choose a path first.")}</span>`}</div>`;
+ if(!S.sent[t.id])h+=`<div class="chat-chk">${rc.html}</div><div class="chat-composer"><div class="chat-tools"><button class="opt" data-tpl="${t.id}">${bi("Pakai template","Use template")}</button><button class="opt" data-take="${t.id}">${S.taken[t.id]?bi("Sudah diambil","Taken"):bi("Take ticket","Ambil tiket")}</button></div><div class="chat-input"><textarea id="reply" class="reply" placeholder="${bi("Tulis balasan English ke pelanggan…","Write the English reply to the customer…")}">${esc(S.replyText[t.id]||"")}</textarea><button class="btn" id="send" ${canSend(t)?"":"disabled"}>${bi("Kirim balasan","Send reply")}</button></div>${canSend(t)?"":`<span class="mu">${bi("Tulis balasan (sapa + detail + langkah/ETA, min 40) atau klik Pakai template.","Write a reply (greeting + detail + next step/ETA, min 40) or click Use template.")}</span>`}</div>`;
  h+=`</div>`;
  return h;
 }
-function canSend(t){const w=wfOf(t.id);const rc=replyCheck(t.id,t);return !!(w.slack&&w.kb&&w.choice!==null&&rc.ok&&!S.sent[t.id])}
+function canSend(t){if(!t||S.sent[t.id])return false;return replyCheck(t.id,t).ok}
 function slackView(ch){
  const msgs=SLACK[ch]||[];
  return card("#"+ch,msgs.map(m=>`<div class="m"><b>${esc(m.w)}</b>${esc(m.m)}</div>`).join("")||`<span class="mu">—</span>`)+
