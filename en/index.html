@@ -372,6 +372,44 @@ function howView(){
  return card(bi("How Remote Work Works","Cara Kerja Remote"),items.map(i=>`<details><summary>${p(i[0])}</summary><p>${p(i[1])}</p></details>`).join(""));
 }
 function coverView(){return card(bi("Cover Letter Maker","Pembuat Cover Letter"),`<p class="mu">${bi("Fill fields, pick UK/US style, then generate. The name entered is the applicant.","Isi kolom, pilih gaya UK/US, lalu buat. Nama yang diisi dipakai sebagai pelamar.")}</p><div class="rg"><label>${bi("Full name","Nama lengkap")}<input id="cl-name" style="display:block;width:100%;padding:8px;margin-top:4px"></label><label>${bi("Target role","Peran tujuan")}<input id="cl-role" style="display:block;width:100%;padding:8px;margin-top:4px"></label><label>${bi("Company","Perusahaan")}<input id="cl-company" value="Skyline Travel Co." style="display:block;width:100%;padding:8px;margin-top:4px"></label><label>${bi("Country style","Gaya negara")}<select id="cl-country" style="display:block;width:100%;padding:8px;margin-top:4px"><option value="US">United States (US)</option><option value="UK">United Kingdom (UK)</option></select></label><label>${bi("Years experience","Pengalaman (tahun)")}<input id="cl-exp" style="display:block;width:100%;padding:8px;margin-top:4px"></label><label>${bi("Key skills","Keahlian")}<input id="cl-skills" style="display:block;width:100%;padding:8px;margin-top:4px"></label></div><button class="btn" data-cl-gen>${bi("Generate cover letter","Buat cover letter")}</button><h3 style="margin-top:14px">${bi("Cover letter","Cover letter")}</h3><pre id="cl-out">${esc(S.clOut||"")}</pre><button class="btn" data-cl-copy>${bi("Copy","Salin")}</button>`)}
+const IVTPL=[
+ [
+  bi("I'm sorry for the trouble. I've checked [DETAIL] and found [FACT]. I'll [ACTION] by [TIME ET] and keep you updated.","Maaf atas masalahnya. Saya sudah cek [DETAIL] dan menemukan [FAKTA]. Saya akan [TINDAKAN] sebelum [WAKTU ET] dan terus kabari."),
+  bi("Thank you for your patience. I take ownership of this. What is true now: [FACT]. Next I will [ACTION] by [TIME ET].","Terima kasih atas kesabaran. Saya ambil alih. Fakta saat ini: [FAKTA]. Berikutnya saya [TINDAKAN] sebelum [WAKTU ET]."),
+  bi("I understand this is frustrating. I've escalated to [TEAM] with [EVIDENCE]. I'll update you by [TIME ET].","Saya paham ini menjengkelkan. Saya sudah eskalasi ke [TIM] dengan [BUKTI]. Saya kabari sebelum [WAKTU ET]."),
+  bi("Apologies once. I confirmed [DETAIL]. Your [ITEM] is [STATUS]. I'll [ACTION] within [X].","Maaf sekali. Saya konfirmasi [DETAIL]. [ITEM] Anda [STATUS]. Saya [TINDAKAN] dalam [X]."),
+  bi("Thanks for flagging this. I reproduced the issue and applied [FIX]. It's verified; I'll confirm by [TIME ET].","Terima kasih sudah melaporkan. Saya reproduksi dan terapkan [PERBAIKAN]. Sudah diverifikasi; saya konfirmasi sebelum [WAKTU ET]."),
+  bi("I'm on it. I checked [DETAIL] and the cause is [CAUSE]. I'll [ACTION] and revert by [TIME ET].","Saya tangani. Saya cek [DETAIL] dan penyebabnya [PENYEBAB]. Saya [TINDAKAN] dan kabari sebelum [WAKTU ET]."),
+  bi("Sorry for the delay. Plan: [STEP 1] now, [STEP 2] by [TIME ET]. I'll keep you posted.","Maaf atas keterlambatan. Rencana: [LANGKAH 1] sekarang, [LANGKAH 2] sebelum [WAKTU ET]. Saya terus kabari.")
+ ],
+ [
+  bi("I check priority and SLA first. P1 (money/safety or many customers) gets a first reply within 15 min; P2 (one customer blocked, due today) within 30 min.","Saya cek prioritas + SLA dulu. P1 (uang/keselamatan atau banyak pelanggan) dibalas 15 menit; P2 (satu pelanggan terhambat, jatuh tempo hari ini) 30 menit."),
+  bi("P1 first because it affects money/safety or many users. I reply within 15 min, resolve/escalate within 2 hrs, then handle P2.","P1 dulu karena kena uang/keselamatan atau banyak user. Balas 15 menit, selesai/eskalasi 2 jam, lalu P2."),
+  bi("I sort by priority + SLA clock. P1 = 15 min, P2 = 30 min. I take the ticket, read Slack + KB, then reply.","Saya urutkan prioritas + jam SLA. P1 = 15 menit, P2 = 30 menit. Saya ambil tiket, baca Slack + KB, lalu balas."),
+  bi("I never change priority myself. If unsure, I ask Sarah (Team Lead). P1 is always first, P2 same day.","Saya tidak mengubah prioritas sendiri. Kalau ragu, tanya Sarah (Team Lead). P1 selalu dulu, P2 hari itu."),
+  bi("I use the SLA: P1 within 15 min, P2 within 30 min. I pause the clock only when Waiting on Customer.","Saya pakai SLA: P1 15 menit, P2 30 menit. Jam berhenti hanya saat Waiting on Customer."),
+  bi("P1 = critical, many affected, so I escalate fast with data. P2 = one blocked, deadline today, resolve within 4 hrs.","P1 = kritis, banyak terdampak, eskalasi cepat dengan data. P2 = satu terhambat, deadline hari ini, selesai 4 jam."),
+  bi("I triage: P1 now, P2 next, P3 within 4 hrs, P4 within a day. I log an internal note on every status change.","Saya triase: P1 sekarang, P2 berikutnya, P3 4 jam, P4 1 hari. Saya tulis internal note tiap ganti status.")
+ ],
+ [
+  bi("I never guess. I check the KB first, then ask the KB owner (Emily) or escalate with evidence.","Saya tidak menebak. Saya cek KB dulu, lalu tanya pemilik KB (Emily) atau eskalasi dengan bukti."),
+  bi("I search the KB. If it's not there, I escalate per KB-401 with ticket ID, impact, evidence, and a deadline.","Saya cari di KB. Kalau tidak ada, eskalasi sesuai KB-401 dengan ID tiket, dampak, bukti, dan tenggat."),
+  bi("I tell the customer I'm checking and give an ETA. I don't invent numbers or policies.","Saya bilang ke pelanggan sedang dicek dan beri ETA. Saya tidak mengarang angka/kebijakan."),
+  bi("I use the internal note: what I checked, KB ID, next step by [TIME ET]. Then I update the customer.","Saya pakai internal note: yang dicek, KB ID, langkah berikutnya sebelum [WAKTU ET]. Lalu update pelanggan."),
+  bi("I ask Sarah using the Ask Sarah template: situation, checked, plan, what I need.","Saya tanya Sarah pakai template Ask Sarah: situasi, yang dicek, rencana, yang dibutuhkan."),
+  bi("If many customers are affected, I escalate to Priya with transaction IDs and logs. Otherwise I keep researching the KB.","Kalau banyak pelanggan terdampak, eskalasi ke Priya dengan transaction ID + log. Kalau tidak, terus riset KB."),
+  bi("I'm honest: 'Let me confirm the exact policy and get back to you by [TIME ET].' Then I follow up.","Saya jujur: 'Biar saya pastikan kebijakan persisnya dan kabari sebelum [WAKTU ET].' Lalu saya tindak lanjut.")
+ ],
+ [
+  bi("I use the 6-line template: ticket, customer need, what I did, waiting on, next action + deadline, do-not.","Saya pakai template 6 baris: tiket, kebutuhan pelanggan, yang dilakukan, menunggu, langkah + tenggat, jangan."),
+  bi("TICKET: [ID] · [P1/P2] · [status]. Customer need, what I did, waiting on, next + deadline, do-not.","TIKET: [ID] · [P1/P2] · [status]. Kebutuhan, yang dilakukan, menunggu, langkah + tenggat, jangan."),
+  bi("I make it so the next agent needs no questions: facts, KB ID, evidence, next step, deadline.","Saya buat agar agen berikutnya tidak perlu tanya: fakta, KB ID, bukti, langkah, tenggat."),
+  bi("I note the risk: never cancel the return segment without written consent. I include the finance cut-off (4:00 PM ET).","Saya catat risiko: jangan batalkan segmen pulang tanpa izin tertulis. Saya sertakan cut-off finance (4:00 PM ET)."),
+  bi("I keep it short and dated. If anything is open, I fill the handoff before 5:00 PM ET.","Saya singkat dan bertanggal. Kalau ada yang terbuka, saya isi handoff sebelum 5:00 PM ET."),
+  bi("I include what I verified and what's pending, plus who owns the next step.","Saya sertakan yang sudah diverifikasi dan yang tertunda, plus siapa pemilik langkah berikutnya."),
+  bi("Handoff = context the next shift can act on immediately: status, evidence, next action, deadline, warnings.","Handoff = konteks yang bisa langsung ditindak shift berikutnya: status, bukti, langkah, tenggat, peringatan.")
+ ]
+];
 function interviewView(){
  const qs=[
   bi("Tell me about a time you handled an angry customer.","Ceritakan saat kamu menangani pelanggan marah."),
@@ -385,7 +423,7 @@ function interviewView(){
   bi("I never guess. I check the KB, ask the KB owner or escalate with evidence (ticket ID, impact, what I checked), and tell the customer when the next update will come.","Saya tidak menebak. Saya cek KB, tanya pemilik KB atau eskalasi dengan bukti (ID tiket, dampak, yang sudah dicek), dan kabari pelanggan kapan update berikutnya."),
   bi("I use the 6-line template: ticket, customer need, what I did, waiting on, next action + deadline, and what not to do. The reader should not need to ask questions.","Saya pakai template 6 baris: tiket, kebutuhan pelanggan, yang sudah dilakukan, menunggu, langkah berikutnya + tenggat, dan yang jangan dilakukan. Pembaca tidak perlu bertanya.")
  ];
- return card(bi("Interview Practice","Latihan Wawancara"),`<p class="mu">${bi("Answer in English. Use: Situation → Action → Result. Your answers are saved.","Jawab dalam English. Gunakan: Situation → Action → Result. Jawabanmu tersimpan.")}</p>`+qs.map((q,i)=>`<div class="cd"><h3>${i+1}. ${p(q)}</h3><textarea class="iv-ans" data-i="${i}" placeholder="${bi("Type your answer in English…","Tulis jawabanmu dalam English…")}">${esc(S.interview[i]||"")}</textarea><details><summary>${bi("Model answer","Contoh jawaban")}</summary>${art(model[i][0],model[i][1])}</details></div>`).join(""));
+ return card(bi("Interview Practice","Latihan Wawancara"),`<p class="mu">${bi("Answer in English. Use: Situation → Action → Result. Pick a template below to fill your answer, then edit it. Answers are saved.","Jawab dalam English. Pakai: Situation → Action → Result. Pilih template di bawah untuk mengisi jawaban, lalu edit. Jawaban tersimpan.")}</p>`+qs.map((q,i)=>`<div class="cd"><h3>${i+1}. ${p(q)}</h3><textarea class="iv-ans" data-i="${i}" placeholder="${bi("Type your answer in English…","Tulis jawabanmu dalam English…")}">${esc(S.interview[i]||"")}</textarea><details open><summary>${bi("7 answer templates (click Use)","7 template jawaban (klik Pakai)")}</summary>${IVTPL[i].map((tpl,k)=>`<div class="cd"><pre>${esc(tpl[0])}</pre><div class="artinya"><b>Artinya:</b> ${esc(tpl[1])}</div><button class="opt" data-iv="${i}" data-k="${k}">${bi("Use template "+(k+1),"Pakai template "+(k+1))}</button></div>`).join("")}</details></div>`).join(""));
 }
 
 /* ===== Actions ===== */
@@ -420,6 +458,7 @@ function genCover(){const v=id=>{const el=document.getElementById(id);return el?
 document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
  if(x=g("[data-l]")){lang=x.dataset.l;save();all();return}
  if(x=g("[data-v]")){S.view=x.dataset.v;if(S.view=="ticket"&&!S.sel)S.sel=TICKETS[0].id;save();all();return}
+ if(x=g("[data-iv]")){S.interview[x.dataset.iv]=IVTPL[+x.dataset.iv][+x.dataset.k][0];save();rMain();return}
  if(x=g("[data-open]")){S.sel=x.dataset.open;S.view="ticket";if(!S.taken[S.sel])S.taken[S.sel]=1;save();all();return}
  if(x=g("[data-take]")){S.taken[x.dataset.take]=1;save();rMain();return}
  if(x=g("[data-wf]")){const id=x.dataset.id,k=x.dataset.wf;wfOf(id)[k]=1;if(k=="slack")S.slackRead[id]=1;if(k=="kb")S.kbRead[id]=1;save();rMain();return}
