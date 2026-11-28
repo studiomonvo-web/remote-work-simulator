@@ -45,6 +45,7 @@ details{padding:8px 0;border-bottom:1px solid var(--ln)}summary{cursor:pointer;f
 @media(max-width:820px){#app{grid-template-columns:1fr}#side{border-right:0;border-bottom:1px solid var(--ln)}#right{border-left:0;border-top:1px solid var(--ln)}#sess{order:9;width:100%}}
 </style></head><body>
 <div id="top"></div><div id="app"><div id="side"></div><div id="main"></div><div id="right"></div></div>
+<script src="/scenarios.js"></script>
 <script>
 window.FORCE_LANG="id";
 const $=s=>document.querySelector(s);
@@ -59,7 +60,7 @@ const API={
  async resume(){const code=localStorage.getItem("rwcode");if(!code||!this.ok)return;try{const st=await this.call("GET","/session/"+code);if(st&&st.state){hydrate(st.state);this.code=code;this.version=st.version;all();rTop()}}catch(e){}},
  async call(method,path,data){const r=await fetch("/api"+path,{method,headers:{"content-type":"application/json"},body:data?JSON.stringify(data):undefined});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||"http_"+r.status);e.status=r.status;e.data=j;throw e}return j},
  async create(){const j=await this.call("POST","/session",{role:S.r,lang});this.code=j.code;this.version=j.version;try{localStorage.setItem("rwcode",j.code)}catch(e){}return j},
- snapshot(){if(!S)return null;return{r:S.r,v:S.v,ch:S.ch,score:S.score,solved:S.solved,miss:S.miss,n:S.n,qi:S.qi,sim:S.sim,act:S.act,sp:S.sp,pause:S.pause,stat:S.stat,strict:S.strict,day:S.day,nt:S.nt,ns:S.ns,si:S.si,un:S.un,note:S.note,H:S.H,T:S.T.map(t=>({id:t.id,ti:t.ti,c:t.c,due:t.due,st:t.st,ok:t.ok,run:t.run,wf:t.wf})),M:S.M.map(m=>({k:m.k,w:m.w,m:m.m}))}},
+ snapshot(){if(!S)return null;return{r:S.r,v:S.v,ch:S.ch,score:S.score,solved:S.solved,miss:S.miss,n:S.n,qi:S.qi,sim:S.sim,act:S.act,sp:S.sp,pause:S.pause,stat:S.stat,strict:S.strict,day:S.day,nt:S.nt,ns:S.ns,si:S.si,un:S.un,note:S.note,H:S.H,T:S.T.map(t=>({id:t.id,ti:t.ti,ticket:t.t,c:t.c,due:t.due,st:t.st,ok:t.ok,run:t.run,wf:t.wf,outcome:t.outcome,points:t.points})),M:S.M.map(m=>({k:m.k,w:m.w,m:m.m}))}},
  sync(){if(!this.ok||!this.code||!S)return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),450)},
  async push(){if(this.busy)return;this.busy=true;try{const j=await this.call("PUT","/session/"+this.code,{state:this.snapshot(),expectVersion:this.version});this.version=j.version;const d=$("#sess .dot");if(d)d.className="dot on"}catch(e){if(e.status===409&&e.data){this.version=e.data.version;if(e.data.state&&!S)hydrate(e.data.state)}else this.ok=false}finally{this.busy=false;rTop()}},
  ev(kind,payload){if(!this.ok||!this.code)return;this.call("POST","/session/"+this.code+"/event",{kind,payload:typeof payload==="string"?payload:JSON.stringify(payload||{}),day:S?S.day:1}).catch(()=>{})},
@@ -69,7 +70,7 @@ function newWF(){return{slack:0,kb:0,diag:0,tests:0,reply:"",choice:null,sent:0}
 function hydrate(st){const r=st.r;if(!R[r])return;const last=(st.H||[]).length?st.H[st.H.length-1]:null;
  S=Object.assign({q:R[r],sel:null,v:"queue",ch:"c1",score:0,solved:0,miss:0,n:1042,qi:3,sim:32400,act:0,sp:4,pause:false,stat:"on",strict:false,day:1,H:[],d0:{score:0,solved:0,miss:0},nt:25,ns:35,un:{c1:3,c2:1},M:[],note:""},st);
  S.q=R[r];S.d0=last?{score:S.score-last.sc,solved:S.solved-last.so,miss:S.miss-last.mi}:{score:0,solved:0,miss:0};
- S.T=(st.T||[]).map(x=>{const t=Object.assign({},x);t.t=S.q.T[t.ti]||S.q.T[0];t.wf=Object.assign(newWF(),t.wf||{});return t});
+ S.T=(st.T||[]).map(x=>{const t=Object.assign({},x);t.t=x.ticket||S.q.T[t.ti]||S.q.T[0];t.wf=Object.assign(newWF(),t.wf||{});return t});
  S.sel=st.sel?S.T.find(t=>t.id===st.sel)||null:null;
 }
 const U={title:["Remote Work Sim — Support Console","Remote Work Sim — Konsol Support"],agent:["Agent: you","Agen: kamu"],v:["VIEWS","MENU"],q:["Ticket queue","Antrean tiket"],tv:["Ticket view","Detail tiket"],sl:["Slack","Slack"],kb:["Knowledge base","Basis pengetahuan"],hn:["Handoff note","Catatan serah terima"],ch:["CHANNELS","CHANNEL"],dm:["DMS","DM"],id:["ID","ID"],rq:["REQUESTER","PEMINTA"],pl:["PLAN","PAKET"],st:["STATUS","STATUS"],sla:["SLA","SLA"],sb:["SUBJECT","SUBJEK"],ag:["AGE","UMUR"],acc:["Account info","Info akun"],sel:["Select a ticket","Pilih tiket"],open:["open","terbuka"],done:["solved","selesai"],br:["breached","terlewat"],pick:["Choose your reply or action:","Pilih balasan atau tindakanmu:"],good:["Good call.","Tepat."],bad:["Not quite.","Kurang tepat."],ans:["Best answer","Jawaban terbaik"],ss:["Shift stats","Statistik shift"],sc:["Score","Skor"],sv:["Solved","Selesai"],ms:["SLA missed","SLA terlewat"],rl:["Choose your role","Pilih peranmu"],rs:["Pick a track. Work arrives live; the clock runs 4x.","Pilih jalur. Pekerjaan masuk langsung; jam berjalan 4x."],gen:["Generate draft","Buat draf"],none:["No ticket selected. Open one from the queue.","Belum ada tiket dipilih. Buka dari antrean."],live:["Live feed: new work arrives automatically.","Feed live: pekerjaan baru masuk otomatis."],opened:["Opened","Dibuka"],left:["Time left","Sisa waktu"],hnt:["Write what the next agent must know: open items, risks, promises made.","Tulis yang perlu diketahui agen berikutnya: tiket terbuka, risiko, janji ke klien."]};
@@ -296,5 +297,37 @@ function lbView(){
  API.call("GET","/leaderboard").then(j=>{const el=$("#lbdata");if(el&&S.v=="lb")el.innerHTML=box(j.rows||[])}).catch(()=>{});
  return`<div class="cd"><h3>${u("lb")}</h3><p class="mu">${u("teacher")}</p></div><div id="lbdata">${box([])}</div>`;
 }
+window.SIM_SCENARIOS.forEach(s=>R[s.track].T.push({w:s.industry+" · "+s.role,p:s.priority,m:s.minutes,s:[s.title,s.title],b:[s.situation,s.situation],o:s.choices.map(c=>[c.text,c.text]),a:s.answer,y:[s.choices[s.answer].result,s.choices[s.answer].result],scenario:s}));
+Object.assign(U,{cat:["Scenario library","Perpustakaan skenario"],catIntro:["Browse 100 authored cases by role, industry, or keyword. Launch one into your live queue.","Jelajahi 100 kasus berdasarkan peran, industri, atau kata kunci. Mulai skenario dari antrean."],catSearch:["Search scenarios…","Cari skenario…"],allRoles:["All roles","Semua peran"],allIndustries:["All industries","Semua industri"],objective:["Objective","Tujuan"],risk:["Risk to manage","Risiko"],evidence:["Evidence","Bukti"],startScenario:["Start scenario","Mulai skenario"],scorePoints:["points","poin"]});
+const CAT_FILTER={role:"all",industry:"all",query:""};
+const escAttr=s=>esc(s).replace(/"/g,"&quot;");
+function catalogResults(){
+ const q=CAT_FILTER.query.trim().toLowerCase(),items=window.SIM_SCENARIOS.filter(s=>(CAT_FILTER.role=="all"||s.track==CAT_FILTER.role)&&(CAT_FILTER.industry=="all"||s.industry==CAT_FILTER.industry)&&(!q||[s.title,s.situation,s.evidence,s.objective,s.industry,s.role].join(" ").toLowerCase().includes(q)));
+ return `<p class="mu">${items.length} scenarios · ${new Set(window.SIM_SCENARIOS.map(s=>s.industry)).size} industries</p><div class="rg">${items.map(s=>`<article class="cd"><span class="pill">${esc(s.industry)}</span> <span class="pill">${esc(s.priority)} · ${s.minutes}m</span><h3 style="margin-top:8px">${esc(s.title)}</h3><p class="mu">${esc(s.role)}</p><p>${esc(s.situation)}</p><p><b>${u("objective")}:</b> ${esc(s.objective)}</p><p class="mu"><b>${u("risk")}:</b> ${esc(s.risk)}</p><button class="btn" data-scenario="${esc(s.id)}">${u("startScenario")}</button></article>`).join("")||`<div class="cd">No matching scenarios.</div>`}</div>`;
+}
+function catalogView(){
+ const roles=[...new Set(window.SIM_SCENARIOS.map(s=>s.track))].map(k=>`<option value="${k}" ${CAT_FILTER.role==k?"selected":""}>${esc(R[k].n[0])}</option>`).join("");
+ const industries=[...new Set(window.SIM_SCENARIOS.map(s=>s.industry))].sort().map(v=>`<option value="${esc(v)}" ${CAT_FILTER.industry==v?"selected":""}>${esc(v)}</option>`).join("");
+ return `<div class="cd"><h3>${u("cat")}</h3><p class="mu">${u("catIntro")}</p><div class="rg"><label>${u("catSearch")}<input id="catalog-query" value="${escAttr(CAT_FILTER.query)}" style="display:block;width:100%;padding:8px;margin-top:4px"></label><label>${u("allRoles")}<select id="catalog-role" style="display:block;width:100%;padding:8px;margin-top:4px"><option value="all">${u("allRoles")}</option>${roles}</select></label><label>${u("allIndustries")}<select id="catalog-industry" style="display:block;width:100%;padding:8px;margin-top:4px"><option value="all">${u("allIndustries")}</option>${industries}</select></label></div></div><div id="catalog-results">${catalogResults()}</div>`;
+}
+const originalRS=rS,originalRM=rM,originalTicketView=ticketView,originalSendTicket=sendTicket;
+rS=function(){originalRS();if(S){const side=$("#side");side.innerHTML+=`<a data-v="catalog" class="${S.v=="catalog"?"on":""}">${u("cat")}<i>${window.SIM_SCENARIOS.length}</i></a>`}};
+rM=function(){originalRM();if(S&&S.v=="catalog")$("#main").innerHTML=catalogView()};
+needDiag=function(t){return !!(t.t.c||t.t.l||t.t.scenario)};
+ticketView=function(t,n){
+ const html=originalTicketView(t,n);if(!t||!t.t.scenario)return html;
+ const s=t.t.scenario,extra=`<div class="cd"><p><b>${u("objective")}:</b> ${esc(s.objective)}</p><p><b>${u("risk")}:</b> ${esc(s.risk)}</p><details><summary>${u("evidence")}</summary><p>${esc(s.evidence)}</p></details>${t.st=="done"?`<h3>${u("branches")}</h3><p>${esc(t.outcome||"")}</p><b>${t.points>0?"+":""}${t.points} ${u("scorePoints")}</b>`:""}</div>`;
+ return html.slice(0,-6)+extra+"</div>";
+};
+sendTicket=function(){
+ const t=S.sel;if(!t||!t.t.scenario)return originalSendTicket();
+ if(!canSend(t))return;
+ const late=t.st=="br",choice=t.t.scenario.choices[t.wf.choice],ok=t.wf.choice===t.t.a;
+ t.ok=ok;t.st="done";t.wf.sent=1;t.outcome=choice.result;t.points=ok?(late?Math.max(3,Math.round(choice.score*.6)):choice.score):choice.score;
+ S.score+=t.points;if(ok)S.solved++;API.ev(ok?"solve":"wrong",{id:t.id,scenario:t.t.scenario.id,points:t.points});API.sync();rS();rM();rR();
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-scenario]");if(!b||!S)return;const s=window.SIM_SCENARIOS.find(x=>x.id==b.dataset.scenario);if(!s)return;const t={w:s.industry+" · "+s.role,p:s.priority,m:s.minutes,s:[s.title,s.title],b:[s.situation,s.situation],o:s.choices.map(c=>[c.text,c.text]),a:s.answer,y:[s.choices[s.answer].result,s.choices[s.answer].result],scenario:s};S.T.unshift({id:"SC-"+s.id,ti:-1,t,c:now(),due:now()+s.minutes*60,st:"open",wf:newWF()});S.sel=S.T[0];S.v="ticket";API.ev("scenario_start",{id:s.id,industry:s.industry});API.sync();all()});
+document.addEventListener("input",e=>{if(e.target.id=="catalog-query"){CAT_FILTER.query=e.target.value;const list=$("#catalog-results");if(list)list.innerHTML=catalogResults()}});
+document.addEventListener("change",e=>{if(e.target.id=="catalog-role"){CAT_FILTER.role=e.target.value;rM()}if(e.target.id=="catalog-industry"){CAT_FILTER.industry=e.target.value;rM()}});
 all();
 </script></body></html>

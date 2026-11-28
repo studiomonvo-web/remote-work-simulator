@@ -5,6 +5,8 @@
 
 name = "remote-work-sim"
 compatibility_date = "2026-11-28"
+# Static Pages assets are served from the repository root; it contains the
+# localized entry points and scenario catalog alongside the Functions source.
 pages_build_output_dir = "."
 
 [[d1_databases]]

@@ -1,4 +1,4 @@
-REMOTE WORK SIM — simulator kerja remote (5 peran)
+REMOTE WORK SIM — simulator kerja remote
 ==================================================
 
 Struktur
@@ -11,7 +11,10 @@ schema.sql          Skema D1 (sessions, events)
 wrangler.toml       Binding D1 (SIM_DB) + KV (SIM_KV)
 
 Peran: Support Specialist, Virtual Assistant, Backend Support Engineer,
-Backend Engineer, Customer Success Specialist. Tiap peran punya antrean tiket
+Backend Engineer, Customer Success Specialist. Katalog menambahkan 100 skenario
+unik di 20 industri dengan kondisi, bukti, tujuan, risiko, tiga cabang keputusan,
+konsekuensi, tekanan waktu, dan skor per pilihan. Filter berdasarkan peran,
+industri, atau kata kunci, lalu mulai skenario langsung dari antrean. Tiap peran punya antrean tiket
 live, Slack, KB, catatan serah terima, papan kelas, dan review mingguan 5 hari.
 
 ALUR KERJA (yang dipelajari murid)
@@ -57,12 +60,15 @@ DEPLOY (sekali)
 4. npx wrangler kv namespace create SIM_KV
    -> salin id ke wrangler.toml (SIM_KV)
 5. npx wrangler d1 execute remote-work-sim --file=schema.sql --remote
-6. Deploy:
+6. Validasi/build lokal: `npm run build`.
+7. Deploy Pages (bukan Workers):
    - Dashboard Cloudflare > Pages > Connect to Git > pilih repo ini.
-     Build command: (kosong), output directory: (root / .).
-     Functions di functions/ terdeteksi otomatis.
-   - Atau CLI: npx wrangler pages deploy . --project-name remote-work-sim
-7. Di Pages > Settings > Functions, pastikan binding SIM_DB dan SIM_KV
+     Build command: `npm run build`, output directory: `.` (repository root).
+     Root berisi `index.html`, `en/index.html`, `id/index.html`, dan `scenarios.js`;
+     Functions di `functions/` tetap terdeteksi otomatis.
+   - Atau CLI: `npm run deploy:pages` (atau `npx wrangler pages deploy . --project-name remote-work-sim`).
+   - Jangan gunakan `npx wrangler deploy`; perintah itu untuk Workers, bukan Pages.
+8. Di Pages > Settings > Functions, pastikan binding SIM_DB dan SIM_KV
    terpasang (atau sudah terbaca dari wrangler.toml).
 8. Cek https://<project>.pages.dev/api/health -> {"ok":true,...}
 
