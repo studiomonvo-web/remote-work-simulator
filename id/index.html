@@ -279,12 +279,14 @@ function rRight(){$("#right").innerHTML=
  card(bi("Shift stats","Statistik shift"),`${bi("Score","Skor")}: <b>${S.score}</b><br>${bi("Solved","Selesai")}: ${S.solved}<br>${bi("SLA missed","SLA terlewat")}: ${S.miss}`)+
  card(bi("Legend","Keterangan"),`<span class="star">★</span> = ${bi("must be used in every ticket","wajib dipakai di setiap tiket")}`)}
 const JOBS=[
- ["Customer Support Specialist (Remote, UK)","Skyline Travel Co.","United Kingdom · Remote","https://weworkremotely.com/"],
- ["Technical Support Engineer (US Remote)","Northwind Cloud","United States · Remote","https://weworkremotely.com/"],
- ["Customer Success Manager (UK/US)","Globex SaaS","UK / US · Remote","https://remote.co/remote-jobs/"],
- ["Support Operations Analyst (US, ET)","Initech","United States · ET","https://www.linkedin.com/jobs/"],
- ["Client Support Associate (UK, GMT)","Umbrella Foods","United Kingdom · GMT","https://weworkremotely.com/"],
- ["Senior Support Engineer (US/UK)","Hooli","US / UK · Remote","https://remote.co/remote-jobs/"]
+ ["Customer Support Specialist (Remote, UK)","Skyline Travel Co.","United Kingdom · Remote","https://weworkremotely.com/remote-jobs?category=customer-support"],
+ ["Technical Support Engineer (US Remote)","Northwind Cloud","United States · Remote","https://www.linkedin.com/jobs/search/?keywords=technical%20support%20remote"],
+ ["Customer Success Manager (UK/US)","Globex SaaS","UK / US · Remote","https://remote.co/remote-jobs/customer-success/"],
+ ["Support Operations Analyst (US, ET)","Initech","United States · ET","https://www.indeed.com/q/support-remote-jobs"],
+ ["Client Support Associate (UK, GMT)","Umbrella Foods","United Kingdom · GMT","https://remotive.com/remote-jobs/customer-support"],
+ ["Senior Support Engineer (US/UK)","Hooli","US / UK · Remote","https://flexjobs.com/jobs/customer-service"],
+ ["Help Desk Specialist (Remote, US)","Acme Corp","United States · Remote","https://weworkremotely.com/remote-jobs?category=support"],
+ ["Customer Care Advisor (Remote, UK)","Beacon Travel","United Kingdom · Remote","https://www.totaljobs.com/jobs/remote-customer-service"]
 ];
 function jobsView(){return card(bi("Live Jobs — UK & US Remote","Lowongan Live — Remote UK & US"),`<p class="mu">${bi("Daftar contoh peran support remote UK/US. Klik sumber untuk cek lowongan terbaru (listing bisa berubah).","Sample UK/US remote support roles. Open the source for the latest listings (they change).")}</p><div class="rg">${JOBS.map(j=>`<article class="cd"><h3>${esc(j[0])}</h3><p class="mu">${esc(j[1])}</p><p>${esc(j[2])}</p><a href="${j[3]}" target="_blank" rel="noopener" style="color:var(--ac)">${esc(j[3].split("/")[2])}</a></article>`).join("")}</div>`)}
 function all(){rTop();rSide();rMain();rRight()}
