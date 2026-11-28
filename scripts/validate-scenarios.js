@@ -59,7 +59,7 @@ if (roles.size < 20) errors.push(`Expected at least 20 job specializations; foun
 for (const file of ["index.html", "en/index.html", "id/index.html"]) {
   const filePath = path.join(root, file);
   if (!fs.existsSync(filePath)) {
-    errors.push(`Missing Pages entry point: ${file}`);
+    errors.push(`Missing static entry point: ${file}`);
     continue;
   }
   const html = fs.readFileSync(filePath, "utf8");
@@ -74,8 +74,39 @@ for (const file of ["index.html", "en/index.html", "id/index.html"]) {
   }
 }
 const wrangler = fs.readFileSync(path.join(root, "wrangler.toml"), "utf8");
-if (!/pages_build_output_dir\s*=\s*"\."/m.test(wrangler)) errors.push('wrangler.toml must publish the repository root as the Pages asset directory');
-if (/^\s*npx\s+wrangler\s+deploy\b/m.test(fs.readFileSync(path.join(root, "README.txt"), "utf8"))) errors.push("Pages documentation must not use the Workers deploy command");
+if (!/^name\s*=\s*"remote-work-simulator"\s*$/m.test(wrangler)) errors.push('wrangler.toml must name the Worker "remote-work-simulator"');
+if (!/^main\s*=\s*"worker\.mjs"\s*$/m.test(wrangler)) errors.push('wrangler.toml must configure worker.mjs as the Worker entry point');
+if (!/^\[assets\]\s*$/m.test(wrangler)) errors.push("wrangler.toml must configure a Workers static assets directory");
+if (!/^directory\s*=\s*"\."\s*$/m.test(wrangler)) errors.push('Workers static assets must use the existing repository root directory');
+const workerPath = path.join(root, "worker.mjs");
+if (!fs.existsSync(workerPath)) {
+  errors.push("Missing Worker entry point: worker.mjs");
+} else {
+  const worker = fs.readFileSync(workerPath, "utf8");
+  if (!worker.includes('from "./functions/api/[[path]].js"')) errors.push("Worker must import the existing API handler");
+  if (!worker.includes('url.pathname.startsWith("/api/")')) errors.push("Worker must route /api/* requests to the API handler");
+  try {
+    const workerScript = worker
+      .replace(/^import\s+.*;\s*$/m, "")
+      .replace(/^export\s+default\s+/m, "const worker = ");
+    new vm.Script(workerScript, { filename: "worker.mjs" });
+  } catch (error) {
+    errors.push(`worker.mjs contains invalid JavaScript: ${error.message}`);
+  }
+}
+const assetsIgnorePath = path.join(root, ".assetsignore");
+if (!fs.existsSync(assetsIgnorePath)) {
+  errors.push("Missing .assetsignore to keep application source files out of public assets");
+} else {
+  const assetsIgnore = fs.readFileSync(assetsIgnorePath, "utf8");
+  for (const asset of ["!index.html", "!en/index.html", "!id/index.html", "!scenarios.js"]) {
+    if (!assetsIgnore.split(/\r?\n/).includes(asset)) errors.push(`.assetsignore must allow ${asset.slice(1)}`);
+  }
+}
+if (/pages_build_output_dir\s*=/m.test(wrangler)) errors.push("wrangler.toml must not contain Pages-only configuration");
+const readme = fs.readFileSync(path.join(root, "README.txt"), "utf8");
+if (!readme.includes("npx wrangler deploy")) errors.push("Deployment documentation must use the Workers deploy command");
+if (readme.includes("Pages Function")) errors.push("Deployment documentation must not describe a Pages Function");
 
 if (errors.length) {
   console.error(errors.join("\n"));

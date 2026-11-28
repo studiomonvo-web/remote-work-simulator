@@ -1,6 +1,6 @@
-// Cloudflare Pages Function — API untuk Remote Work Sim
-// Route: /api/*  →  functions/api/[[path]].js
-// Bindings: SIM_DB (D1), SIM_KV (KV). Lihat wrangler.toml & schema.sql.
+// API handler for the Workers entry point.
+// Route: /api/* -> functions/api/[[path]].js
+// Bindings: SIM_DB (D1), SIM_KV (KV). See wrangler.toml and schema.sql.
 
 const CODE_RE = /^[A-Z0-9]{6,10}$/;
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

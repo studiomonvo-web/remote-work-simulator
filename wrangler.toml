@@ -1,13 +1,16 @@
-# Remote Work Sim — Cloudflare Pages + Functions + D1 + KV
+# Remote Work Sim — Cloudflare Workers + Assets + D1 + KV
 # Ganti dua ID di bawah dengan hasil:
 #   npx wrangler d1 create remote-work-sim
 #   npx wrangler kv namespace create SIM_KV
 
-name = "remote-work-sim"
+name = "remote-work-simulator"
+main = "worker.mjs"
 compatibility_date = "2026-11-28"
-# Static Pages assets are served from the repository root; it contains the
-# localized entry points and scenario catalog alongside the Functions source.
-pages_build_output_dir = "."
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api", "/api/*"]
 
 [[d1_databases]]
 binding = "SIM_DB"

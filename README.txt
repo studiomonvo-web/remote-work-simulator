@@ -1,4 +1,4 @@
-REMOTE WORK SIM — simulator kerja remote
+REMOTE WORK SIM — Cloudflare Workers + static assets
 ==================================================
 
 Struktur
@@ -6,9 +6,11 @@ Struktur
 index.html          Auto language (EN/ID dari browser/hash)
 en/index.html       Paksa English
 id/index.html       Paksa Bahasa Indonesia
-functions/api/[[path]].js   Cloudflare Pages Function (/api/*)
+worker.mjs                  Worker entry point (API + static assets)
+functions/api/[[path]].js   Handler API D1/KV (/api/*)
 schema.sql          Skema D1 (sessions, events)
-wrangler.toml       Binding D1 (SIM_DB) + KV (SIM_KV)
+wrangler.toml       Worker entry, Assets, D1 (SIM_DB) + KV (SIM_KV)
+.assetsignore       Whitelist halaman publik dan katalog skenario
 
 Peran: Support Specialist, Virtual Assistant, Backend Support Engineer,
 Backend Engineer, Customer Success Specialist. Katalog menambahkan 100 skenario
@@ -31,9 +33,9 @@ ALUR KERJA (yang dipelajari murid)
 Semua langkah wajib berurutan — murid tidak bisa menebak jawaban tanpa
 mengerjakannya. Jam simulasi berjalan 4x lebih cepat dan bisa diubah.
 
-BACKEND (Cloudflare Pages + Workers/D1/KV)
+BACKEND (Cloudflare Workers + Assets/D1/KV)
 ------------------------------------------
-Frontend memanggil /api/* lewat Pages Function yang sama origin-nya.
+Frontend memanggil /api/* lewat Worker yang sama origin-nya.
 Kalau /api tidak tersedia (buka file:// atau belum ada binding), aplikasi
 otomatis jalan lokal pakai localStorage — jadi tidak rusak saat development.
 
@@ -60,17 +62,15 @@ DEPLOY (sekali)
 4. npx wrangler kv namespace create SIM_KV
    -> salin id ke wrangler.toml (SIM_KV)
 5. npx wrangler d1 execute remote-work-sim --file=schema.sql --remote
-6. Validasi/build lokal: `npm run build`.
-7. Deploy Pages (bukan Workers):
-   - Dashboard Cloudflare > Pages > Connect to Git > pilih repo ini.
-     Build command: `npm run build`, output directory: `.` (repository root).
-     Root berisi `index.html`, `en/index.html`, `id/index.html`, dan `scenarios.js`;
-     Functions di `functions/` tetap terdeteksi otomatis.
-   - Atau CLI: `npm run deploy:pages` (atau `npx wrangler pages deploy . --project-name remote-work-sim`).
-   - Jangan gunakan `npx wrangler deploy`; perintah itu untuk Workers, bukan Pages.
-8. Di Pages > Settings > Functions, pastikan binding SIM_DB dan SIM_KV
-   terpasang (atau sudah terbaca dari wrangler.toml).
-8. Cek https://<project>.pages.dev/api/health -> {"ok":true,...}
+6. Validasi: `npm run build`. Aset publik bersumber dari root; `.assetsignore`
+   hanya mengizinkan `index.html`, `en/index.html`, `id/index.html`, dan
+   `scenarios.js`, jadi file kode/API tidak dipublikasikan.
+7. Deploy Worker: `npm run deploy` (atau `npx wrangler deploy`).
+   Untuk Workers Builds, gunakan repo ini dengan perintah deploy `npx wrangler deploy`;
+   Wrangler membaca `main = "worker.mjs"` dan `[assets]` langsung dari wrangler.toml.
+8. Di Workers > Settings > Bindings, pastikan binding SIM_DB dan SIM_KV
+   terpasang dan gunakan ID resource yang benar di wrangler.toml.
+9. Cek https://remote-work-simulator.<subdomain>.workers.dev/api/health -> {"ok":true,...}
 
 Catatan: kode sesi bersifat rahasia seperti kata sandi — siapa pun yang
 punya kode bisa melanjutkan progres. Lembar "Papan kelas" sengaja hanya
