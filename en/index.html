@@ -239,7 +239,7 @@ let S={view:"start",sel:null,score:0,solved:0,miss:0,day:1,sim:540,note:"",
   wf:{}, taken:{}, sent:{}, replyText:{}, choice:{}, slackRead:{}, kbRead:{},
   clOut:""};
 function save(){try{localStorage.setItem(KEY,JSON.stringify({score:S.score,solved:S.solved,miss:S.miss,note:S.note,wf:S.wf,taken:S.taken,sent:S.sent,replyText:S.replyText,choice:S.choice,slackRead:S.slackRead,kbRead:S.kbRead,clOut:S.clOut}))}catch(e){}}
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,j);if(!S.wf)S.wf={};if(!S.taken)S.taken={};if(!S.sent)S.sent={};if(!S.choice)S.choice={};S.replyText={};if(!S.slackRead)S.slackRead={};if(!S.kbRead)S.kbRead={}}catch(e){}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,j);if(!S.wf)S.wf={};if(!S.taken)S.taken={};S.sent={};if(!S.choice)S.choice={};S.replyText={};if(!S.slackRead)S.slackRead={};if(!S.kbRead)S.kbRead={}}catch(e){}}
 const sft=()=>String(Math.floor(S.sim/60)).padStart(2,"0")+":"+String(S.sim%60).padStart(2,"0")+" ET";
 const wfOf=id=>S.wf[id]||(S.wf[id]={slack:0,kb:0,diag:0,choice:null,sent:0});
 
@@ -319,11 +319,11 @@ function ticketView(){
   <li><span class="tag">WRITE</span><b>${bi("Choose path (A/B/C)","Pilih jalur (A/B/C)")}</b><small><b>GOAL:</b> ${bi("Decide with evidence.","Putuskan dengan bukti.")}<br><b>PASS IF:</b> ${bi("Path matches the KB.","Jalur cocok dengan KB.")}</small><div class="act">${(t.options||[]).map((o,i)=>`<button class="opt" data-choice="${i}" data-id="${t.id}" style="${w.choice===i?"outline:2px solid var(--ac)":""}">${"ABC"[i]}. ${esc(p(o))}</button>`).join("")}</div></li></ol></div>`;
  const cust=t.req;
  let chat=`<div class="chat"><div class="chat-h"><b>${esc(cust)}</b><span class="mu">${t.pri} · ${t.sla}m SLA</span></div><div class="chat-body"><div class="msg in"><div class="bub">${esc(t.body)}</div></div>${S.sent[t.id]?`<div class="msg out"><div class="bub">${esc(S.replyText[t.id]||"")}</div></div>`:`<div class="msg out" id="reply-preview" ${(S.replyText[t.id]||"").trim()?"":"style=\"display:none\""}><div class="bub">${esc(S.replyText[t.id]||"")}</div></div>`}</div>`;
- if(!S.sent[t.id])chat+=`<div class="chat-chk">${rc.html}</div><div class="chat-composer"><div class="chat-tools"><button class="opt" data-tpl="${t.id}">${bi("Use template","Pakai template")}</button><button class="opt" data-take="${t.id}">${S.taken[t.id]?bi("Taken","Sudah diambil"):bi("Take ticket","Ambil tiket")}</button></div><div class="chat-input"><textarea id="reply" class="reply" placeholder="${bi("Write the English reply to the customer…","Tulis balasan English ke pelanggan…")}">${esc(S.replyText[t.id]||"")}</textarea><button class="btn" id="send" ${canSend(t)?"":"disabled"}>${bi("Send reply","Kirim balasan")}</button></div>${canSend(t)?"":`<span class="mu">${bi("Write a reply (greeting + detail + next step/ETA, min 40) or click Use template.","Tulis balasan (sapa + detail + langkah/ETA, min 40) atau klik Pakai template.")}</span>`}</div>`;
+ chat+=`<div class="chat-chk">${rc.html}</div><div class="chat-composer"><div class="chat-tools"><button class="opt" data-tpl="${t.id}">${bi("Use template","Pakai template")}</button><button class="opt" data-take="${t.id}">${S.taken[t.id]?bi("Taken","Sudah diambil"):bi("Take ticket","Ambil tiket")}</button></div><div class="chat-input"><textarea id="reply" class="reply" placeholder="${bi("Write the English reply to the customer…","Tulis balasan English ke pelanggan…")}">${esc(S.replyText[t.id]||"")}</textarea><button class="btn" id="send" ${canSend(t)?"":"disabled"}>${bi("Send reply","Kirim balasan")}</button></div>${canSend(t)?"":`<span class="mu">${bi("Write a reply (greeting + detail + next step/ETA, min 40) or click Use template.","Tulis balasan (sapa + detail + langkah/ETA, min 40) atau klik Pakai template.")}</span>`}</div>`;
  chat+=`</div>`;
  return `<div class="ticket-grid"><div class="tcol">${left}</div><div class="tcol chatcol">${chat}</div></div>`;
 }
-function canSend(t){if(!t||S.sent[t.id])return false;return replyCheck(t.id,t).ok}
+function canSend(t){if(!t)return false;return replyCheck(t.id,t).ok}
 function slackView(ch){
  const msgs=SLACK[ch]||[];
  return card("#"+ch,msgs.map(m=>`<div class="m"><b>${esc(m.w)}</b>${esc(m.m)}</div>`).join("")||`<span class="mu">—</span>`)+
@@ -372,9 +372,9 @@ function interviewView(){
 
 /* ===== Actions ===== */
 function sendTicket(){const t=TICKETS.find(x=>x.id===S.sel);if(!t||!canSend(t))return;
- const w=wfOf(t.id),ok=w.choice===t.answer;
+ const w=wfOf(t.id),ok=w.choice===t.answer,wasSent=!!S.sent[t.id];
  S.sent[t.id]=1;S.replyText[t.id]=S.replyText[t.id]||"";
- if(ok){S.solved++;S.score+=t.pri=="P1"?15:10}else{S.score-=5}
+ if(!wasSent){if(ok){S.solved++;S.score+=t.pri=="P1"?15:10}else{S.score-=5}}
  // pushback after send
  if(ok&&t.id=="SC-sup-travel-refund")setTimeout(()=>alert("Customer: \"I want the cash refund but I'm keeping my return flight.\" (reply again)"),300);
  save();all();
