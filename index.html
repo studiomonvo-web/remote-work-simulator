@@ -81,6 +81,10 @@ details{padding:8px 0;border-bottom:1px solid var(--ln)}summary{cursor:pointer;f
 .sheet-edit .scell{width:100%;border:0;background:transparent;color:var(--tx);font:inherit;font-size:13px;padding:6px 8px}
 .sheet-edit .scell:focus{outline:2px solid var(--ac);outline-offset:-2px;background:var(--cd)}
 .sheet-edit textarea.scell{min-height:40px;overflow:auto;resize:vertical}
+.sheet-title{background:#1F3A5F;color:#fff;padding:8px 12px;font-size:13px;border-radius:8px 8px 0 0}
+.sheet-title .pill{background:#2c4a73;color:#cfe0ff;border-color:#3d5f8f}
+.kbbox{margin-top:12px;background:var(--sd);border:1px solid var(--ln);border-radius:8px;padding:10px 12px}
+.kbbox pre{margin:8px 0 0;white-space:pre-wrap}
 /* Slack-like */
 .slack{display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:8px;overflow:hidden;background:var(--cd)}
 .slack-h{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--ln);background:var(--cd)}
@@ -437,9 +441,8 @@ function buildSheets(){
   return sheets;
 }
 const SHEETS=buildSheets();
-function renderSheet(){
-  const tab=S.sheetTab||0,sh=SHEETS[tab]||SHEETS[0];
-  const tabs=`<div class="sheet-tabs">${SHEETS.map((s,i)=>`<button class="sheet-tab${i===tab?" on":""}" data-sheet-tab="${i}">${esc(s.name)} <span class="pill">${s.rows.length}</span></button>`).join("")}</div>`;
+function sheetBlock(tab){
+  const sh=SHEETS[tab];if(!sh)return "";
   const head=`<tr>${SHEET_HEAD.map((h,c)=>`<th style="width:${SHEET_W[c]}px">${esc(h)}</th>`).join("")}</tr>`;
   const rows=sh.rows.map((row,r)=>{
     const cells=row.map((val,c)=>{const key=tab+":"+r+":"+c;const v=(S.sheetEdits&&S.sheetEdits[key]!=null)?S.sheetEdits[key]:val;const long=SHEET_LONG.indexOf(c)>=0;
@@ -447,10 +450,20 @@ function renderSheet(){
     }).join("");
     return `<tr>${cells}</tr>`;
   }).join("");
-  return `<p class="mu">${bi("Editable workbook — 10 sheets, real cases, US/UK names. Click any cell to edit; changes save automatically in this browser. No sign-in, no upload.","Workbook editable — 10 sheet, kasus nyata, nama US/UK. Klik sel mana pun untuk edit; perubahan tersimpan otomatis di browser ini. Tanpa login, tanpa upload.")}</p>`+
-    `<div class="sheet-wrap">${tabs}<div class="sheet-scroll"><table class="sheet-edit"><thead>${head}</thead><tbody>${rows}</tbody></table></div></div>`;
+  return `<div class="sheet-wrap" style="margin-bottom:16px"><div class="sheet-title"><b>${bi("Sheet","Sheet")} ${tab+1}</b> — ${esc(sh.name)} <span class="pill">${sh.rows.length} ${bi("cases","kasus")}</span></div><div class="sheet-scroll"><table class="sheet-edit"><thead>${head}</thead><tbody>${rows}</tbody></table></div></div>`;
 }
-function queueView(){return renderSheet()}
+function queueView(){
+  const instr=card(bi("Instructions","Instruksi"),
+    `<ol class="wf">`+
+    `<li>${bi("10 sheets below are real job cases (US/UK names). Click any cell to edit — edits save automatically in this browser.","10 sheet di bawah adalah kasus kerja nyata (nama US/UK). Klik sel mana pun untuk edit — perubahan tersimpan otomatis di browser ini.")}</li>`+
+    `<li>${bi("Columns: No · Priority (P1–P4) · Customer · Subject · Situation · Evidence · Objective · Risk · Best Action (correct) · Why it works · Track · Industry.","Kolom: No · Prioritas (P1–P4) · Pelanggan · Subjek · Situasi · Bukti · Tujuan · Risiko · Tindakan Terbaik (benar) · Alasan · Track · Industri.")}</li>`+
+    `<li>${bi("Practice a reply in Ticket View; this workbook is your editable case library.","Latih balasan di Detail Tiket; workbook ini perpustakaan kasus yang bisa kamu edit.")}</li>`+
+    `</ol>`+
+    `<div class="kbbox"><b>KB-212 · ${bi("Airline-canceled flight: voucher vs cash refund","Penerbangan dibatalkan maskapai: voucher vs refund tunai")}</b><pre>${esc(lang=="id"?
+"1. Pelanggan pilih SATU: (A) refund tunai = 100% fare segmen yang dibatalkan, 7–14 hari kerja ke metode bayar asal; (B) voucher 110%, berlaku 12 bulan.\n2. Pilihan harus tertulis; setelah diproses tidak bisa diubah.\n3. Refund tunai masuk batch finance, cut-off 4:00 PM ET.\n4. Segmen valid TIDAK boleh dibatalkan/diubah tanpa izin tertulis (lihat KB-214).":
+"1. Customer chooses ONE: (A) cash refund = 100% of the canceled segment's fare, 7–14 business days to the original payment method; (B) travel voucher worth 110%, valid 12 months.\n2. The choice must be in writing; once processed it cannot be changed.\n3. Cash refunds go into the finance batch, cut-off 4:00 PM ET.\n4. Valid segments must NOT be canceled or changed without written consent (see KB-214).")}</pre></div>`);
+  return instr+SHEETS.map((_,i)=>sheetBlock(i)).join("");
+}
 function goldenCard(){return card(bi("7 Golden Rules","7 Golden Rules"),`<ol>${GOLDEN.map(g=>`<li>${esc(p(g))}</li>`).join("")}</ol>`)}
 function replyCheck(id,t){
  const txt=(S.replyText[id]||"").trim(),low=txt.toLowerCase();
