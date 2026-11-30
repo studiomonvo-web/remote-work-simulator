@@ -318,7 +318,7 @@ const sft=()=>String(Math.floor(S.sim/60)).padStart(2,"0")+":"+String(S.sim%60).
 const wfOf=id=>S.wf[id]||(S.wf[id]={slack:0,kb:0,diag:0,choice:null,sent:0});
 
 /* ===== Render ===== */
-function rTop(){$("#top").innerHTML=`<b>Skyline Travel Co.</b><span>| ${bi("Support (remote)","Support (remote)")} · ET · USD</span><span class="sp"></span><button data-l="en" class="${lang=="en"?"on":""}">EN</button><button data-l="id" class="${lang=="id"?"on":""}">ID</button><span id="clk">${sft()}</span><span class="pill" title="build">v100</span>`;document.documentElement.lang=lang}
+function rTop(){$("#top").innerHTML=`<b>Skyline Travel Co.</b><span>| ${bi("Support (remote)","Support (remote)")} · ET · USD</span><span class="sp"></span><button data-l="en" class="${lang=="en"?"on":""}">EN</button><button data-l="id" class="${lang=="id"?"on":""}">ID</button><span id="clk">${sft()}</span><span class="pill" title="build">v101</span>`;document.documentElement.lang=lang}
 function rSide(){let h="";MENU.forEach(gr=>{h+=`<div class="h">${p(gr.g)}</div>`;gr.items.forEach(([id,label,star])=>{const k=kindOf(id);h+=`<a data-v="${esc(id)}" class="${S.view===id?"on":""}"><span>${star?'<span class="star">★</span> ':''}${p(label)}</span><span class="kbadge ${k}">${k=="practice"?bi("P","L"):bi("T","T")}</span></a>`})});$("#side").innerHTML=h}
 function card(title,body){return `<div class="cd"><h3>${title}</h3>${body}</div>`}
 const TPLViews=["start","rules","kb","tpl","slacktpl","glossary","escal","polite","how","cover","jobs"];
