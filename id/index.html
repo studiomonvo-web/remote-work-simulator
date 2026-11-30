@@ -84,6 +84,10 @@ details{padding:8px 0;border-bottom:1px solid var(--ln)}summary{cursor:pointer;f
 .sheet-title .pill{background:#2c4a73;color:#cfe0ff;border-color:#3d5f8f}
 .kbbox{margin-top:12px;background:var(--sd);border:1px solid var(--ln);border-radius:8px;padding:10px 12px}
 .kbbox pre{margin:8px 0 0;white-space:pre-wrap}
+.sheet-edit .scell.clue{color:#d32f2f;font-weight:600}
+.sheet-nav{display:flex;align-items:center;gap:10px;margin:4px 0 12px;flex-wrap:wrap}
+.sheet-nav .sp{flex:1}
+.cluepill{background:#fde7e7;color:#c62828;border-color:#f3b5b5}
 /* Slack-like */
 .slack{display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:8px;overflow:hidden;background:var(--cd)}
 .slack-h{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--ln);background:var(--cd)}
@@ -321,7 +325,7 @@ const sft=()=>String(Math.floor(S.sim/60)).padStart(2,"0")+":"+String(S.sim%60).
 const wfOf=id=>S.wf[id]||(S.wf[id]={slack:0,kb:0,diag:0,choice:null,sent:0});
 
 /* ===== Render ===== */
-function rTop(){$("#top").innerHTML=`<b>Skyline Travel Co.</b><span>| ${bi("Support (remote)","Support (remote)")} · ET · USD</span><span class="sp"></span><button data-l="en" class="${lang=="en"?"on":""}">EN</button><button data-l="id" class="${lang=="id"?"on":""}">ID</button><span id="clk">${sft()}</span><span class="pill" title="build">v103</span>`;document.documentElement.lang=lang}
+function rTop(){$("#top").innerHTML=`<b>Skyline Travel Co.</b><span>| ${bi("Support (remote)","Support (remote)")} · ET · USD</span><span class="sp"></span><button data-l="en" class="${lang=="en"?"on":""}">EN</button><button data-l="id" class="${lang=="id"?"on":""}">ID</button><span id="clk">${sft()}</span><span class="pill" title="build">v104</span>`;document.documentElement.lang=lang}
 function rSide(){let h="";MENU.forEach(gr=>{h+=`<div class="h">${p(gr.g)}</div>`;gr.items.forEach(([id,label,star])=>{const k=kindOf(id);h+=`<a data-v="${esc(id)}" class="${S.view===id?"on":""}"><span>${star?'<span class="star">★</span> ':''}${p(label)}</span><span class="kbadge ${k}">${k=="practice"?bi("P","L"):bi("T","T")}</span></a>`})});$("#side").innerHTML=h}
 function card(title,body){return `<div class="cd"><h3>${title}</h3>${body}</div>`}
 function autosize(el){if(!el)return;el.style.height="auto";el.style.height=(el.scrollHeight)+"px"}
@@ -446,24 +450,26 @@ function sheetBlock(tab){
   const sh=SHEETS[tab];if(!sh)return "";
   const head=`<tr>${SHEET_HEAD.map((h,c)=>`<th style="width:${SHEET_W[c]*(SHEET_LONG.indexOf(c)>=0?5:3)}px">${esc(h)}</th>`).join("")}</tr>`;
   const rows=sh.rows.map((row,r)=>{
-    const cells=row.map((val,c)=>{const key=tab+":"+r+":"+c;const v=(S.sheetEdits&&S.sheetEdits[key]!=null)?S.sheetEdits[key]:val;const long=SHEET_LONG.indexOf(c)>=0;
-      return `<td>${long?`<textarea class="scell" rows="2" data-sheet="${tab}" data-row="${r}" data-col="${c}">${esc(v)}</textarea>`:`<input class="scell" data-sheet="${tab}" data-row="${r}" data-col="${c}" value="${esc(v)}">`}</td>`;
+    const cells=row.map((val,c)=>{const key=tab+":"+r+":"+c;const edited=(S.sheetEdits&&S.sheetEdits[key]!=null);const v=edited?S.sheetEdits[key]:val;const long=SHEET_LONG.indexOf(c)>=0;const clue=((c===8||c===9)&&!edited)?" clue":"";
+      return `<td>${long?`<textarea class="scell${clue}" rows="2" data-sheet="${tab}" data-row="${r}" data-col="${c}">${esc(v)}</textarea>`:`<input class="scell${clue}" data-sheet="${tab}" data-row="${r}" data-col="${c}" value="${esc(v)}">`}</td>`;
     }).join("");
     return `<tr>${cells}</tr>`;
   }).join("");
   return `<div class="sheet-wrap" style="margin-bottom:16px"><div class="sheet-title"><b>${bi("Sheet","Sheet")} ${tab+1}</b> — ${esc(sh.name)} <span class="pill">${sh.rows.length} ${bi("cases","kasus")}</span></div><div class="sheet-scroll"><table class="sheet-edit"><thead>${head}</thead><tbody>${rows}</tbody></table></div></div>`;
 }
 function queueView(){
+  const tab=Math.min(Math.max(S.sheetTab||0,0),SHEETS.length-1);S.sheetTab=tab;const sh=SHEETS[tab];
   const instr=card(bi("Instructions","Instruksi"),
     `<ol class="wf">`+
-    `<li>${bi("10 sheets below are real job cases (US/UK names). Click any cell to edit — edits save automatically in this browser.","10 sheet di bawah adalah kasus kerja nyata (nama US/UK). Klik sel mana pun untuk edit — perubahan tersimpan otomatis di browser ini.")}</li>`+
-    `<li>${bi("Columns: No · Priority (P1–P4) · Customer · Subject · Situation · Evidence · Objective · Risk · Best Action (correct) · Why it works · Track · Industry.","Kolom: No · Prioritas (P1–P4) · Pelanggan · Subjek · Situasi · Bukti · Tujuan · Risiko · Tindakan Terbaik (benar) · Alasan · Track · Industri.")}</li>`+
-    `<li>${bi("Practice a reply in Ticket View; this workbook is your editable case library.","Latih balasan di Detail Tiket; workbook ini perpustakaan kasus yang bisa kamu edit.")}</li>`+
+    `<li>${bi("One sheet at a time. Cells in RED are clues you should change; once you edit them they turn normal. Edits save automatically in this browser.","Satu sheet sekaligus. Sel MERAH adalah petunjuk yang harus kamu ganti; setelah diedit warnanya jadi normal. Perubahan tersimpan otomatis di browser ini.")}</li>`+
+    `<li>${bi("Columns: No · Priority · Customer · Subject · Situation · Evidence · Objective · Risk · Best Action (correct) · Why it works · Track · Industry.","Kolom: No · Prioritas · Pelanggan · Subjek · Situasi · Bukti · Tujuan · Risiko · Tindakan Terbaik (benar) · Alasan · Track · Industri.")}</li>`+
+    `<li>${bi("When done, click Next file to move to the next sheet.","Kalau sudah beres, klik Next file untuk ke sheet berikutnya.")}</li>`+
     `</ol>`+
-    `<div class="kbbox"><b>KB-212 · ${bi("Airline-canceled flight: voucher vs cash refund","Penerbangan dibatalkan maskapai: voucher vs refund tunai")}</b><pre>${esc(lang=="id"?
+    `<details><summary><b>KB-212 · ${bi("Airline-canceled flight: voucher vs cash refund","Penerbangan dibatalkan maskapai: voucher vs refund tunai")}</b></summary><div class="kbbox"><pre>${esc(lang=="id"?
 "1. Pelanggan pilih SATU: (A) refund tunai = 100% fare segmen yang dibatalkan, 7–14 hari kerja ke metode bayar asal; (B) voucher 110%, berlaku 12 bulan.\n2. Pilihan harus tertulis; setelah diproses tidak bisa diubah.\n3. Refund tunai masuk batch finance, cut-off 4:00 PM ET.\n4. Segmen valid TIDAK boleh dibatalkan/diubah tanpa izin tertulis (lihat KB-214).":
-"1. Customer chooses ONE: (A) cash refund = 100% of the canceled segment's fare, 7–14 business days to the original payment method; (B) travel voucher worth 110%, valid 12 months.\n2. The choice must be in writing; once processed it cannot be changed.\n3. Cash refunds go into the finance batch, cut-off 4:00 PM ET.\n4. Valid segments must NOT be canceled or changed without written consent (see KB-214).")}</pre></div>`);
-  return instr+SHEETS.map((_,i)=>sheetBlock(i)).join("");
+"1. Customer chooses ONE: (A) cash refund = 100% of the canceled segment's fare, 7–14 business days to the original payment method; (B) travel voucher worth 110%, valid 12 months.\n2. The choice must be in writing; once processed it cannot be changed.\n3. Cash refunds go into the finance batch, cut-off 4:00 PM ET.\n4. Valid segments must NOT be canceled or changed without written consent (see KB-214).")}</pre></div></details>`);
+  const nav=`<div class="sheet-nav"><button class="opt" data-sheet-prev ${tab===0?"disabled":""}>← ${bi("Prev","Sebelumnya")}</button><span class="pill">${bi("Sheet","Sheet")} ${tab+1} / ${SHEETS.length} · ${esc(sh.name)}</span><span class="sp" style="flex:1"></span><span class="pill cluepill">${bi("red = clue to edit","merah = petunjuk untuk diedit")}</span><button class="btn" data-sheet-next>${tab>=SHEETS.length-1?bi("Finish ✓","Selesai ✓"):bi("Next file →","File berikutnya →")}</button></div>`;
+  return instr+nav+sheetBlock(tab);
 }
 function goldenCard(){return card(bi("7 Golden Rules","7 Golden Rules"),`<ol>${GOLDEN.map(g=>`<li>${esc(p(g))}</li>`).join("")}</ol>`)}
 function replyCheck(id,t){
@@ -672,6 +678,8 @@ document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
   if(x=g("[data-scen-back]")){S.scen=null;save();all();return}
   if(x=g("[data-scen-choice]")){const id=x.dataset.id,list=window.SIM_SCENARIOS||[],s=list.find(q=>q.id===id);if(s&&!S.scenDone[id]){const ci=+x.dataset.scenChoice,c=s.choices[ci];S.scenDone[id]={choice:ci,score:c.score};S.scenScore=(S.scenScore||0)+c.score;save();all()}return}
   if(x=g("[data-scen-next]")){const list=window.SIM_SCENARIOS||[];const i=list.findIndex(q=>q.id===S.scen);S.scen=list[(i+1)%list.length].id;save();all();return}
+  if(x=g("[data-sheet-next]")){S.sheetTab=Math.min((S.sheetTab||0)+1,SHEETS.length-1);save();rMain();return}
+  if(x=g("[data-sheet-prev]")){S.sheetTab=Math.max((S.sheetTab||0)-1,0);save();rMain();return}
   if(x=g("[data-cell]")){const p2=x.dataset.cell.split(",");S.cell={r:+p2[0],c:+p2[1]};rMain();return}
   if(x=g("[data-slack-send]")){slackSend(x.dataset.slackSend);return}
   if(x=g("[data-slack-hook]")){slackHook(x.dataset.slackHook);return}
