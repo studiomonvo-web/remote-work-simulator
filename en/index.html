@@ -409,17 +409,19 @@ const SHEET_COLS=[
 const colLetter=i=>String.fromCharCode(65+(i%26))+(i>=26?Math.floor(i/26):"");
 function cellRef(r,c){return colLetter(c)+(r+1)}
 function cellRaw(t,k){if(k=="id")return t.id;if(k=="tier")return t.tier;if(k=="pri")return t.pri;if(k=="sub")return p(t.sub);if(k=="req")return t.req;if(k=="kb")return t.kb;if(k=="sla"){const l=t.due-S.sim;return l<0?bi("overdue "+(-l)+"m","lewat "+(-l)+"m"):(l<=5?bi("due ","tempo ")+l+"m":l+"m")}if(k=="st")return S.sent[t.id]?bi("solved","selesai"):(S.taken[t.id]?bi("open","terbuka"):bi("new","baru"));return ""}
+const DEFAULT_SHEET="https://docs.google.com/spreadsheets/d/1cjxydcyPqRgmoIKR7By_PtgLwMMLdDS--AtmNmzuLHo/edit?embedded=true";
+function embedUrl(v){v=(v||"").trim();const m=v.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);if(!m)return v;if(v.indexOf("/pubhtml")>=0)return v;return "https://docs.google.com/spreadsheets/d/"+m[1]+"/edit?embedded=true"}
 function queueView(){
-   const url=(S.sheetUrl||"").trim();
-   if(url){
-     return `<p class="mu">${bi("Live queue — embedded Google Sheet (read-only). Edit it in Google Sheets and it syncs here automatically. Open any ticket from Ticket View's selector.","Antrean live — Google Sheet tertanam (hanya-baca). Edit di Google Sheets, otomatis sinkron di sini. Buka tiket lewat pemilih di Detail Tiket.")}</p>`+
-       `<iframe class="sheet-embed" src="${esc(url)}" title="Ticket Queue (Google Sheets)" loading="lazy" referrerpolicy="no-referrer"></iframe>`+
-       `<p class="sheet-hint"><button class="opt" data-sheet-clear style="width:auto;padding:6px 10px">${bi("Change / remove sheet","Ganti / hapus sheet")}</button></p>`;
+   if(S.showSheetForm){
+     return card(bi("Ticket Queue — connect a Google Sheet","Antrean Tiket — sambungkan Google Sheet"),
+       `<p class="mu">${bi("Paste a Google Sheet link (anyone-with-link view). It is embedded read-only and syncs live. Open tickets from Ticket View's selector.","Tempel tautan Google Sheet (akses siapa saja yang punya tautan). Tertanam hanya-baca dan sinkron live. Buka tiket lewat pemilih di Detail Tiket.")}</p>`+
+       `<div class="rg"><label>${bi("Google Sheet URL","URL Google Sheet")}<input id="sheet-url" placeholder="https://docs.google.com/spreadsheets/d/.../edit?usp=sharing" style="display:block;width:100%;padding:8px;margin-top:4px"></label></div>`+
+       `<button class="btn" data-sheet-save>${bi("Embed sheet","Tanam sheet")}</button> <button class="opt" data-sheet-cancel style="width:auto;padding:8px 12px">${bi("Cancel","Batal")}</button>`);
    }
-   return card(bi("Ticket Queue — connect a Google Sheet","Antrean Tiket — sambungkan Google Sheet"),
-     `<p class="mu">${bi("Embed a real Google Sheet as the live ticket queue. Steps: 1) Open your Sheet → File → Share → Publish to web. 2) Pick the tab, format Web page. 3) Copy the published link (ends with /pubhtml) and paste below.","Tanam Google Sheet asli sebagai antrean tiket live. Langkah: 1) Buka Sheet → File → Share → Publish to web. 2) Pilih tab, format Web page. 3) Salin tautan publik (diakhiri /pubhtml) dan tempel di bawah.")}</p>`+
-     `<div class="rg"><label>${bi("Published Google Sheet URL","URL Google Sheet terpublikasi")}<input id="sheet-url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pubhtml?widget=true&amp;headers=false" style="display:block;width:100%;padding:8px;margin-top:4px"></label></div>`+
-     `<button class="btn" data-sheet-save>${bi("Embed sheet","Tanam sheet")}</button>`);
+   const url=((S.sheetUrl||"").trim())||DEFAULT_SHEET;
+   return `<p class="mu">${bi("Live queue — embedded Google Sheet (read-only). Edit it in Google Sheets and it syncs here automatically. Open any ticket from Ticket View's selector.","Antrean live — Google Sheet tertanam (hanya-baca). Edit di Google Sheets, otomatis sinkron di sini. Buka tiket lewat pemilih di Detail Tiket.")}</p>`+
+     `<iframe class="sheet-embed" src="${esc(url)}" title="Ticket Queue (Google Sheets)" loading="lazy" referrerpolicy="no-referrer"></iframe>`+
+     `<p class="sheet-hint"><button class="opt" data-sheet-edit style="width:auto;padding:6px 10px">${bi("Change sheet","Ganti sheet")}</button></p>`;
  }
 function goldenCard(){return card(bi("7 Golden Rules","7 Golden Rules"),`<ol>${GOLDEN.map(g=>`<li>${esc(p(g))}</li>`).join("")}</ol>`)}
 function replyCheck(id,t){
@@ -628,8 +630,9 @@ document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
   if(x=g("[data-scen-back]")){S.scen=null;save();all();return}
   if(x=g("[data-scen-choice]")){const id=x.dataset.id,list=window.SIM_SCENARIOS||[],s=list.find(q=>q.id===id);if(s&&!S.scenDone[id]){const ci=+x.dataset.scenChoice,c=s.choices[ci];S.scenDone[id]={choice:ci,score:c.score};S.scenScore=(S.scenScore||0)+c.score;save();all()}return}
   if(x=g("[data-scen-next]")){const list=window.SIM_SCENARIOS||[];const i=list.findIndex(q=>q.id===S.scen);S.scen=list[(i+1)%list.length].id;save();all();return}
- if(x=g("[data-sheet-save]")){const el=document.getElementById("sheet-url");const v=(el?el.value:"").trim();if(v&&!/^https:\/\/docs\.google\.com\/spreadsheets\//.test(v)){toast(bi("Paste a Google Sheets published URL first.","Tempel URL Google Sheets terpublikasi dulu."));return}S.sheetUrl=v;save();rMain();return}
-  if(x=g("[data-sheet-clear]")){S.sheetUrl="";save();rMain();return}
+ if(x=g("[data-sheet-save]")){const el=document.getElementById("sheet-url");const v=(el?el.value:"").trim();if(!/^https:\/\/docs\.google\.com\/spreadsheets\//.test(v)){toast(bi("Paste a Google Sheets URL first.","Tempel URL Google Sheets dulu."));return}S.sheetUrl=embedUrl(v);S.showSheetForm=false;save();rMain();return}
+  if(x=g("[data-sheet-edit]")){S.showSheetForm=true;rMain();return}
+  if(x=g("[data-sheet-cancel]")){S.showSheetForm=false;rMain();return}
   if(x=g("[data-cell]")){const p2=x.dataset.cell.split(",");S.cell={r:+p2[0],c:+p2[1]};rMain();return}
   if(x=g("[data-slack-send]")){slackSend(x.dataset.slackSend);return}
   if(x=g("[data-slack-hook]")){slackHook(x.dataset.slackHook);return}
