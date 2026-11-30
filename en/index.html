@@ -68,6 +68,7 @@ details{padding:8px 0;border-bottom:1px solid var(--ln)}summary{cursor:pointer;f
 .sheet tr:hover td.cell.sel{background:var(--hl)}
 .sheet .c-id{font:12px ui-monospace,Menlo,monospace}
 .sheet-hint{font-size:12px;color:var(--mu);margin:6px 0 0}
+.sheet-embed{width:100%;height:78vh;border:1px solid var(--ln);border-radius:6px;background:#fff}
 /* Slack-like */
 .slack{display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:8px;overflow:hidden;background:var(--cd)}
 .slack-h{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--ln);background:var(--cd)}
@@ -295,12 +296,12 @@ const MENU=[
 
 /* ===== State ===== */
 const KEY="skyline-sim-v1";
-let S={view:"start",sel:null,cell:null,score:0,solved:0,miss:0,day:1,sim:540,note:"",
+let S={view:"start",sel:null,cell:null,score:0,solved:0,miss:0,day:1,sim:540,note:"",sheetUrl:"",
   wf:{}, taken:{}, sent:{}, replyText:{}, choice:{}, slackRead:{}, kbRead:{}, thread:{}, interview:{},
   scen:null,scenDone:{},scenScore:0,overdue:{},
   clOut:""};
-function save(){try{localStorage.setItem(KEY,JSON.stringify({score:S.score,solved:S.solved,miss:S.miss,note:S.note,wf:S.wf,taken:S.taken,sent:S.sent,replyText:S.replyText,choice:S.choice,slackRead:S.slackRead,kbRead:S.kbRead,thread:S.thread,interview:S.interview,clOut:S.clOut,scenDone:S.scenDone,scenScore:S.scenScore,overdue:S.overdue}))}catch(e){}}
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,j);if(!S.wf)S.wf={};if(!S.taken)S.taken={};S.sent={};if(!S.choice)S.choice={};S.replyText={};if(!S.slackRead)S.slackRead={};if(!S.kbRead)S.kbRead={};if(!S.thread)S.thread={};if(!S.interview)S.interview={};if(!S.scenDone)S.scenDone={};if(typeof S.scenScore!="number")S.scenScore=0;if(!S.overdue)S.overdue={}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({score:S.score,solved:S.solved,miss:S.miss,note:S.note,wf:S.wf,taken:S.taken,sent:S.sent,replyText:S.replyText,choice:S.choice,slackRead:S.slackRead,kbRead:S.kbRead,thread:S.thread,interview:S.interview,clOut:S.clOut,scenDone:S.scenDone,scenScore:S.scenScore,overdue:S.overdue,sheetUrl:S.sheetUrl}))}catch(e){}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,j);if(!S.wf)S.wf={};if(!S.taken)S.taken={};S.sent={};if(!S.choice)S.choice={};S.replyText={};if(!S.slackRead)S.slackRead={};if(!S.kbRead)S.kbRead={};if(!S.thread)S.thread={};if(!S.interview)S.interview={};if(!S.scenDone)S.scenDone={};if(typeof S.scenScore!="number")S.scenScore=0;if(!S.overdue)S.overdue={};if(typeof S.sheetUrl!="string")S.sheetUrl=""}catch(e){}}
 const sft=()=>String(Math.floor(S.sim/60)).padStart(2,"0")+":"+String(S.sim%60).padStart(2,"0")+" ET";
 const wfOf=id=>S.wf[id]||(S.wf[id]={slack:0,kb:0,diag:0,choice:null,sent:0});
 
@@ -409,31 +410,16 @@ const colLetter=i=>String.fromCharCode(65+(i%26))+(i>=26?Math.floor(i/26):"");
 function cellRef(r,c){return colLetter(c)+(r+1)}
 function cellRaw(t,k){if(k=="id")return t.id;if(k=="tier")return t.tier;if(k=="pri")return t.pri;if(k=="sub")return p(t.sub);if(k=="req")return t.req;if(k=="kb")return t.kb;if(k=="sla"){const l=t.due-S.sim;return l<0?bi("overdue "+(-l)+"m","lewat "+(-l)+"m"):(l<=5?bi("due ","tempo ")+l+"m":l+"m")}if(k=="st")return S.sent[t.id]?bi("solved","selesai"):(S.taken[t.id]?bi("open","terbuka"):bi("new","baru"));return ""}
 function queueView(){
-   const sel=S.cell&&S.cell.r<TICKETS.length?S.cell:{r:0,c:0};
-   const selT=TICKETS[sel.r]||TICKETS[0];
-   const formula=cellRaw(selT,SHEET_COLS[sel.c].k);
-   const corner=`<th class="corner" style="width:34px"></th>`;
-   const head=corner+SHEET_COLS.map((c,i)=>`<th class="col" style="width:${c.w}">${colLetter(i)}</th>`).join("");
-   const rows=TICKETS.map((t,r)=>{
-     const cells=SHEET_COLS.map((c,ci)=>{
-       const isSel=sel.r===r&&sel.c===ci;
-       let inner;
-       if(c.k=="sla")inner=slaCell(t);
-       else if(c.k=="tier")inner=tierCell(t);
-       else if(c.k=="st"){const st=S.sent[t.id]?bi("solved","selesai"):(S.taken[t.id]?bi("open","terbuka"):bi("new","baru"));const col=S.sent[t.id]?"var(--ok)":(S.taken[t.id]?"var(--ac)":"var(--mu)");inner=`<span style="color:${col};font-weight:700">${esc(p(st))}</span>`}
-       else if(c.k=="id")inner=`<span class="c-id">${esc(t.id)}</span>`;
-       else if(c.k=="pri")inner=`<span style="font-weight:700">${esc(t.pri)}</span>`;
-       else inner=esc(cellRaw(t,c.k));
-       return `<td class="cell${isSel?" sel":""}" data-cell="${r},${ci}">${inner}</td>`;
-     }).join("");
-     return `<tr data-row="${r}"><td class="rownum" data-open="${t.id}">${r+1}</td>${cells}</tr>`;
-   }).join("");
-   const ent=TICKETS.filter(t=>t.tier=="Enterprise Pro").length;
-   return `<p class="mu">${bi("Live queue — spreadsheet view. Click any cell to inspect it in the formula bar; double-click a row (or click its row number) to open the ticket. SLA counts down live and flags overdue.","Antrean live — tampilan spreadsheet. Klik sel mana pun untuk melihat isinya di formula bar; klik dua kali baris (atau klik nomor baris) untuk membuka tiket. SLA berjalan realtime dan menandai yang terlewat.")}</p>`+
-    `<p class="mu">${bi("Enterprise Pro","Enterprise Pro")}: ${ent} · ${bi("Starter","Starter")}: ${TICKETS.length-ent} · ${TICKETS.length} ${bi("tickets","tiket")}. ★ ${bi("menus are required.","menu wajib.")}</p>`+
-    `<div class="fxbar"><span class="namebox">${cellRef(sel.r,sel.c)}</span><span class="fx">fx</span><span class="formula">${esc(formula)}</span></div>`+
-    `<div class="sheet"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`+
-    `<p class="sheet-hint">${bi("Tip: double-click a row to open it in Ticket View. Columns: A ID · B Tier · C Pri · D Subject · E Requester · F KB · G SLA · H Status.","Tips: klik dua kali baris untuk membuka di Detail Tiket. Kolom: A ID · B Tier · C Pri · D Subjek · E Peminta · F KB · G SLA · H Status.")}</p>`;
+   const url=(S.sheetUrl||"").trim();
+   if(url){
+     return `<p class="mu">${bi("Live queue — embedded Google Sheet (read-only). Edit it in Google Sheets and it syncs here automatically. Open any ticket from Ticket View's selector.","Antrean live — Google Sheet tertanam (hanya-baca). Edit di Google Sheets, otomatis sinkron di sini. Buka tiket lewat pemilih di Detail Tiket.")}</p>`+
+       `<iframe class="sheet-embed" src="${esc(url)}" title="Ticket Queue (Google Sheets)" loading="lazy" referrerpolicy="no-referrer"></iframe>`+
+       `<p class="sheet-hint"><button class="opt" data-sheet-clear style="width:auto;padding:6px 10px">${bi("Change / remove sheet","Ganti / hapus sheet")}</button></p>`;
+   }
+   return card(bi("Ticket Queue — connect a Google Sheet","Antrean Tiket — sambungkan Google Sheet"),
+     `<p class="mu">${bi("Embed a real Google Sheet as the live ticket queue. Steps: 1) Open your Sheet → File → Share → Publish to web. 2) Pick the tab, format Web page. 3) Copy the published link (ends with /pubhtml) and paste below.","Tanam Google Sheet asli sebagai antrean tiket live. Langkah: 1) Buka Sheet → File → Share → Publish to web. 2) Pilih tab, format Web page. 3) Salin tautan publik (diakhiri /pubhtml) dan tempel di bawah.")}</p>`+
+     `<div class="rg"><label>${bi("Published Google Sheet URL","URL Google Sheet terpublikasi")}<input id="sheet-url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pubhtml?widget=true&amp;headers=false" style="display:block;width:100%;padding:8px;margin-top:4px"></label></div>`+
+     `<button class="btn" data-sheet-save>${bi("Embed sheet","Tanam sheet")}</button>`);
  }
 function goldenCard(){return card(bi("7 Golden Rules","7 Golden Rules"),`<ol>${GOLDEN.map(g=>`<li>${esc(p(g))}</li>`).join("")}</ol>`)}
 function replyCheck(id,t){
@@ -642,7 +628,9 @@ document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
   if(x=g("[data-scen-back]")){S.scen=null;save();all();return}
   if(x=g("[data-scen-choice]")){const id=x.dataset.id,list=window.SIM_SCENARIOS||[],s=list.find(q=>q.id===id);if(s&&!S.scenDone[id]){const ci=+x.dataset.scenChoice,c=s.choices[ci];S.scenDone[id]={choice:ci,score:c.score};S.scenScore=(S.scenScore||0)+c.score;save();all()}return}
   if(x=g("[data-scen-next]")){const list=window.SIM_SCENARIOS||[];const i=list.findIndex(q=>q.id===S.scen);S.scen=list[(i+1)%list.length].id;save();all();return}
- if(x=g("[data-cell]")){const p2=x.dataset.cell.split(",");S.cell={r:+p2[0],c:+p2[1]};rMain();return}
+ if(x=g("[data-sheet-save]")){const el=document.getElementById("sheet-url");const v=(el?el.value:"").trim();if(v&&!/^https:\/\/docs\.google\.com\/spreadsheets\//.test(v)){toast(bi("Paste a Google Sheets published URL first.","Tempel URL Google Sheets terpublikasi dulu."));return}S.sheetUrl=v;save();rMain();return}
+  if(x=g("[data-sheet-clear]")){S.sheetUrl="";save();rMain();return}
+  if(x=g("[data-cell]")){const p2=x.dataset.cell.split(",");S.cell={r:+p2[0],c:+p2[1]};rMain();return}
   if(x=g("[data-slack-send]")){slackSend(x.dataset.slackSend);return}
   if(x=g("[data-slack-hook]")){slackHook(x.dataset.slackHook);return}
   if(x=g("[data-open]")){S.sel=x.dataset.open;S.view="ticket";if(!S.taken[S.sel])S.taken[S.sel]=1;save();all();return}
