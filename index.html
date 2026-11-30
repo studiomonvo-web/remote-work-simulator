@@ -79,7 +79,7 @@ details{padding:8px 0;border-bottom:1px solid var(--ln)}summary{cursor:pointer;f
 .sheet-edit tbody tr:nth-child(even) td{background:var(--sd)}
 .sheet-edit .scell{width:100%;border:0;background:transparent;color:var(--tx);font:inherit;font-size:13px;padding:6px 8px}
 .sheet-edit .scell:focus{outline:2px solid var(--ac);outline-offset:-2px;background:var(--cd)}
-.sheet-edit textarea.scell{min-height:40px;overflow:auto;resize:vertical}
+.sheet-edit textarea.scell{min-height:40px;overflow:hidden;resize:none;line-height:1.45}
 .sheet-title{background:#1F3A5F;color:#fff;padding:8px 12px;font-size:13px;border-radius:8px 8px 0 0}
 .sheet-title .pill{background:#2c4a73;color:#cfe0ff;border-color:#3d5f8f}
 .kbbox{margin-top:12px;background:var(--sd);border:1px solid var(--ln);border-radius:8px;padding:10px 12px}
@@ -321,9 +321,10 @@ const sft=()=>String(Math.floor(S.sim/60)).padStart(2,"0")+":"+String(S.sim%60).
 const wfOf=id=>S.wf[id]||(S.wf[id]={slack:0,kb:0,diag:0,choice:null,sent:0});
 
 /* ===== Render ===== */
-function rTop(){$("#top").innerHTML=`<b>Skyline Travel Co.</b><span>| ${bi("Support (remote)","Support (remote)")} · ET · USD</span><span class="sp"></span><button data-l="en" class="${lang=="en"?"on":""}">EN</button><button data-l="id" class="${lang=="id"?"on":""}">ID</button><span id="clk">${sft()}</span><span class="pill" title="build">v102</span>`;document.documentElement.lang=lang}
+function rTop(){$("#top").innerHTML=`<b>Skyline Travel Co.</b><span>| ${bi("Support (remote)","Support (remote)")} · ET · USD</span><span class="sp"></span><button data-l="en" class="${lang=="en"?"on":""}">EN</button><button data-l="id" class="${lang=="id"?"on":""}">ID</button><span id="clk">${sft()}</span><span class="pill" title="build">v103</span>`;document.documentElement.lang=lang}
 function rSide(){let h="";MENU.forEach(gr=>{h+=`<div class="h">${p(gr.g)}</div>`;gr.items.forEach(([id,label,star])=>{const k=kindOf(id);h+=`<a data-v="${esc(id)}" class="${S.view===id?"on":""}"><span>${star?'<span class="star">★</span> ':''}${p(label)}</span><span class="kbadge ${k}">${k=="practice"?bi("P","L"):bi("T","T")}</span></a>`})});$("#side").innerHTML=h}
 function card(title,body){return `<div class="cd"><h3>${title}</h3>${body}</div>`}
+function autosize(el){if(!el)return;el.style.height="auto";el.style.height=(el.scrollHeight)+"px"}
 const TPLViews=["start","rules","kb","tpl","slacktpl","glossary","escal","polite","how","cover","jobs"];
 function kindOf(id){if(id.indexOf("ch:")===0||id.indexOf("dm:")===0)return "practice";return TPLViews.indexOf(id)>=0?"template":"practice"}
 function kindLabel(id){return kindOf(id)=="practice"?bi("PRACTICE","LATIHAN"):bi("TEMPLATE","TEMPLATE")}
@@ -377,6 +378,7 @@ function rMain(){const m=$("#main");let h="";
   default:h=startView();
  }
    m.innerHTML=h;
+   if(S.view==="queue"){const tas=m.querySelectorAll("textarea.scell");for(let i=0;i<tas.length;i++)autosize(tas[i])}
   }
 function rRight(){$("#right").innerHTML=
  card(bi("Account info","Info akun"),`Skyline Travel Co.<br><span class="mu">US/UK · ET · USD · Shift 9:00 AM – 5:00 PM ET</span>`)+
@@ -442,7 +444,7 @@ function buildSheets(){
 const SHEETS=buildSheets();
 function sheetBlock(tab){
   const sh=SHEETS[tab];if(!sh)return "";
-  const head=`<tr>${SHEET_HEAD.map((h,c)=>`<th style="width:${SHEET_W[c]*3}px">${esc(h)}</th>`).join("")}</tr>`;
+  const head=`<tr>${SHEET_HEAD.map((h,c)=>`<th style="width:${SHEET_W[c]*(SHEET_LONG.indexOf(c)>=0?5:3)}px">${esc(h)}</th>`).join("")}</tr>`;
   const rows=sh.rows.map((row,r)=>{
     const cells=row.map((val,c)=>{const key=tab+":"+r+":"+c;const v=(S.sheetEdits&&S.sheetEdits[key]!=null)?S.sheetEdits[key]:val;const long=SHEET_LONG.indexOf(c)>=0;
       return `<td>${long?`<textarea class="scell" rows="2" data-sheet="${tab}" data-row="${r}" data-col="${c}">${esc(v)}</textarea>`:`<input class="scell" data-sheet="${tab}" data-row="${r}" data-col="${c}" value="${esc(v)}">`}</td>`;
@@ -685,6 +687,7 @@ document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
  if(x=g("[data-cl-copy]")){if(navigator.clipboard&&S.clOut){navigator.clipboard.writeText(S.clOut);x.textContent=bi("Tersalin","Copied");setTimeout(()=>x.textContent=bi("Copy","Salin"),1200)}return}
 });
 document.addEventListener("input",e=>{if(e.target.id=="reply"&&S.sel){S.replyText[S.sel]=e.target.value;const k=$("#main .chat-chk");if(k)k.innerHTML=replyCheck(S.sel).html;const pv=$("#reply-preview");if(pv){pv.style.display=e.target.value.trim()?"":"none";const bb=pv.querySelector(".bub");if(bb)bb.textContent=e.target.value}const b=$("#send");if(b)b.disabled=!canSend(TICKETS.find(t=>t.id===S.sel));save()}if(e.target.id=="note"){S.note=e.target.value;save()}if(e.target.classList&&e.target.classList.contains("iv-ans")){S.interview[e.target.dataset.i]=e.target.value;save()}});
+document.addEventListener("input",e=>{if(e.target.classList&&e.target.classList.contains("scell"))autosize(e.target)});
 document.addEventListener("change",e=>{if(e.target.id=="ticket-select"){S.sel=e.target.value;S.view="ticket";if(!S.taken[S.sel])S.taken[S.sel]=1;save();all()}else if(e.target.classList&&e.target.classList.contains("scell")){const k=e.target.dataset.sheet+":"+e.target.dataset.row+":"+e.target.dataset.col;if(!S.sheetEdits)S.sheetEdits={};S.sheetEdits[k]=e.target.value;save()}});
 document.addEventListener("dblclick",e=>{const row=e.target.closest("[data-row]");if(row&&S.view=="queue"){const t=TICKETS[+row.dataset.row];if(t){S.sel=t.id;S.view="ticket";if(!S.taken[S.sel])S.taken[S.sel]=1;save();all()}}});
 document.addEventListener("keydown",e=>{if(e.target.id=="slack-msg"&&e.key=="Enter"){e.preventDefault();const ch=e.target.dataset.ch;slackSend(ch)}});
