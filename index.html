@@ -77,13 +77,13 @@ details{padding:8px 0;border-bottom:1px solid var(--ln)}summary{cursor:pointer;f
 .sheet-edit th{position:sticky;top:0;z-index:2;background:#1F3A5F;color:#fff;font-size:12px;text-align:left;padding:8px;border:0}
 .sheet-edit td{border:0;padding:0;vertical-align:top}
 .sheet-edit tbody tr:nth-child(even) td{background:var(--sd)}
-.sheet-edit .scell{width:100%;border:0;background:transparent;color:var(--tx);font:inherit;font-size:13px;padding:6px 8px}
+.sheet-edit .scell{width:100%;border:0;background:transparent;color:#000;font:inherit;font-size:13px;padding:6px 8px}
 .sheet-edit .scell:focus{outline:2px solid var(--ac);outline-offset:-2px;background:var(--cd)}
 .sheet-edit textarea.scell{min-height:40px;overflow:hidden;resize:none;line-height:1.45}
 .sheet-title{background:#1F3A5F;color:#fff;padding:8px 12px;font-size:13px;border-radius:8px 8px 0 0}
 .sheet-title .pill{background:#2c4a73;color:#cfe0ff;border-color:#3d5f8f}
-.kbbox{margin-top:12px;background:var(--sd);border:1px solid var(--ln);border-radius:8px;padding:10px 12px}
-.kbbox pre{margin:8px 0 0;white-space:pre-wrap}
+.kbbox{margin-top:12px;background:#fff;border:0;border-radius:8px;padding:10px 12px;color:#000}
+.kbbox pre{margin:8px 0 0;white-space:pre-wrap;color:#000}
 .sheet-edit .scell.clue{color:#d32f2f;font-weight:600}
 .sheet-nav{display:flex;align-items:center;gap:10px;margin:4px 0 12px;flex-wrap:wrap}
 .sheet-nav .sp{flex:1}
@@ -325,7 +325,7 @@ const sft=()=>String(Math.floor(S.sim/60)).padStart(2,"0")+":"+String(S.sim%60).
 const wfOf=id=>S.wf[id]||(S.wf[id]={slack:0,kb:0,diag:0,choice:null,sent:0});
 
 /* ===== Render ===== */
-function rTop(){$("#top").innerHTML=`<b>Skyline Travel Co.</b><span>| ${bi("Support (remote)","Support (remote)")} · ET · USD</span><span class="sp"></span><button data-l="en" class="${lang=="en"?"on":""}">EN</button><button data-l="id" class="${lang=="id"?"on":""}">ID</button><span id="clk">${sft()}</span><span class="pill" title="build">v104</span>`;document.documentElement.lang=lang}
+function rTop(){$("#top").innerHTML=`<b>Skyline Travel Co.</b><span>| ${bi("Support (remote)","Support (remote)")} · ET · USD</span><span class="sp"></span><button data-l="en" class="${lang=="en"?"on":""}">EN</button><button data-l="id" class="${lang=="id"?"on":""}">ID</button><span id="clk">${sft()}</span><span class="pill" title="build">v105</span>`;document.documentElement.lang=lang}
 function rSide(){let h="";MENU.forEach(gr=>{h+=`<div class="h">${p(gr.g)}</div>`;gr.items.forEach(([id,label,star])=>{const k=kindOf(id);h+=`<a data-v="${esc(id)}" class="${S.view===id?"on":""}"><span>${star?'<span class="star">★</span> ':''}${p(label)}</span><span class="kbadge ${k}">${k=="practice"?bi("P","L"):bi("T","T")}</span></a>`})});$("#side").innerHTML=h}
 function card(title,body){return `<div class="cd"><h3>${title}</h3>${body}</div>`}
 function autosize(el){if(!el)return;el.style.height="auto";el.style.height=(el.scrollHeight)+"px"}
@@ -465,6 +465,7 @@ function queueView(){
     `<li>${bi("Columns: No · Priority · Customer · Subject · Situation · Evidence · Objective · Risk · Best Action (correct) · Why it works · Track · Industry.","Kolom: No · Prioritas · Pelanggan · Subjek · Situasi · Bukti · Tujuan · Risiko · Tindakan Terbaik (benar) · Alasan · Track · Industri.")}</li>`+
     `<li>${bi("When done, click Next file to move to the next sheet.","Kalau sudah beres, klik Next file untuk ke sheet berikutnya.")}</li>`+
     `</ol>`+
+    `<div style="margin:10px 0"><button class="btn" data-open-pdf>${bi("Open instructions PDF (new tab)","Buka PDF instruksi (tab baru)")}</button></div>`+
     `<details><summary><b>KB-212 · ${bi("Airline-canceled flight: voucher vs cash refund","Penerbangan dibatalkan maskapai: voucher vs refund tunai")}</b></summary><div class="kbbox"><pre>${esc(lang=="id"?
 "1. Pelanggan pilih SATU: (A) refund tunai = 100% fare segmen yang dibatalkan, 7–14 hari kerja ke metode bayar asal; (B) voucher 110%, berlaku 12 bulan.\n2. Pilihan harus tertulis; setelah diproses tidak bisa diubah.\n3. Refund tunai masuk batch finance, cut-off 4:00 PM ET.\n4. Segmen valid TIDAK boleh dibatalkan/diubah tanpa izin tertulis (lihat KB-214).":
 "1. Customer chooses ONE: (A) cash refund = 100% of the canceled segment's fare, 7–14 business days to the original payment method; (B) travel voucher worth 110%, valid 12 months.\n2. The choice must be in writing; once processed it cannot be changed.\n3. Cash refunds go into the finance batch, cut-off 4:00 PM ET.\n4. Valid segments must NOT be canceled or changed without written consent (see KB-214).")}</pre></div></details>`);
@@ -678,6 +679,7 @@ document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
   if(x=g("[data-scen-back]")){S.scen=null;save();all();return}
   if(x=g("[data-scen-choice]")){const id=x.dataset.id,list=window.SIM_SCENARIOS||[],s=list.find(q=>q.id===id);if(s&&!S.scenDone[id]){const ci=+x.dataset.scenChoice,c=s.choices[ci];S.scenDone[id]={choice:ci,score:c.score};S.scenScore=(S.scenScore||0)+c.score;save();all()}return}
   if(x=g("[data-scen-next]")){const list=window.SIM_SCENARIOS||[];const i=list.findIndex(q=>q.id===S.scen);S.scen=list[(i+1)%list.length].id;save();all();return}
+  if(x=g("[data-open-pdf]")){window.open("/instructions.pdf","_blank");return}
   if(x=g("[data-sheet-next]")){S.sheetTab=Math.min((S.sheetTab||0)+1,SHEETS.length-1);save();rMain();return}
   if(x=g("[data-sheet-prev]")){S.sheetTab=Math.max((S.sheetTab||0)-1,0);save();rMain();return}
   if(x=g("[data-cell]")){const p2=x.dataset.cell.split(",");S.cell={r:+p2[0],c:+p2[1]};rMain();return}
