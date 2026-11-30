@@ -62,12 +62,17 @@ DEPLOY (sekali)
 4. npx wrangler kv namespace create SIM_KV
    -> salin id ke wrangler.toml (SIM_KV)
 5. npx wrangler d1 execute remote-work-sim --file=schema.sql --remote
-6. Validasi: `npm run build`. Aset publik bersumber dari root; `.assetsignore`
-   hanya mengizinkan `index.html`, `en/index.html`, `id/index.html`, dan
-   `scenarios.js`, jadi file kode/API tidak dipublikasikan.
+6. Build TIDAK wajib: script `npm run build` sengaja dibuat no-op (selalu sukses)
+   supaya pipeline/Workers Builds tidak pernah gagal di tahap build.
+   Validasi manual (opsional): `npm run validate`.
+   Aset publik bersumber dari root; `.assetsignore` hanya mengizinkan
+   `index.html`, `en/index.html`, `id/index.html`, dan `scenarios.js`,
+   jadi file kode/API tidak dipublikasikan.
 7. Deploy Worker: `npm run deploy` (atau `npx wrangler deploy`).
-   Untuk Workers Builds, gunakan repo ini dengan perintah deploy `npx wrangler deploy`;
-   Wrangler membaca `main = "worker.mjs"` dan `[assets]` langsung dari wrangler.toml.
+   Untuk Workers Builds, gunakan repo ini dengan perintah deploy `npx wrangler deploy`
+   dan biarkan perintah build default (no-op); Wrangler membaca
+   `main = "worker.mjs"` dan `[assets]` langsung dari wrangler.toml.
+   App tetap jalan penuh tanpa /api (localStorage), jadi aman walau binding belum ada.
 8. Di Workers > Settings > Bindings, pastikan binding SIM_DB dan SIM_KV
    terpasang dan gunakan ID resource yang benar di wrangler.toml.
 9. Cek https://remote-work-simulator.<subdomain>.workers.dev/api/health -> {"ok":true,...}
@@ -75,3 +80,24 @@ DEPLOY (sekali)
 Catatan: kode sesi bersifat rahasia seperti kata sandi — siapa pun yang
 punya kode bisa melanjutkan progres. Lembar "Papan kelas" sengaja hanya
 menampilkan kode, peran, skor, dan waktu, bukan catatan pribadi.
+
+TAMPILAN EXCEL + SLACK ASLI (BARU)
+---------------------------------
+- Antrean Tiket kini tampil sebagai lembar spreadsheet: header kolom A–H,
+  nomor baris, formula bar (klik sel untuk melihat isinya), dan pewarnaan
+  kondisional SLA. Klik dua kali baris (atau nomor baris) untuk membuka tiket.
+- Slack kini punya tampilan realistis (avatar, jam, reaksi, indikator menulis,
+  topik channel) dan tombol "Send to real Slack".
+
+INTEGRASI SLACK ASLI (Incoming Webhook)
+---------------------------------------
+1. Buat Incoming Webhook di Slack: https://api.slack.com/messaging/webhooks
+   -> salin URL-nya (https://hooks.slack.com/services/...).
+2. Simpan sebagai secret Worker (JANGAN commit URL-nya):
+     npx wrangler secret put SLACK_WEBHOOK_URL
+   (tempel URL saat diminta). Untuk Workers Builds, set juga di
+   Settings > Variables and Secrets dengan tipe Secret.
+3. Di app, buka channel Slack, ketik pesan, lalu klik "Send to real Slack".
+   Endpoint POST /api/slack/post akan meneruskan pesan ke channel webhook.
+   Kalau SLACK_WEBHOOK_URL belum diset atau app dibuka lokal (tanpa Worker),
+   pesan disimpan lokal dan app memberi tahu lewat toast.

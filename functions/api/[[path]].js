@@ -66,6 +66,26 @@ export async function onRequest(context) {
       return json({ ok: d1, d1, service: "remote-work-sim-api" }, d1 ? 200 : 503);
     }
 
+    // Kirim pesan ke Slack asli lewat Incoming Webhook (secret SLACK_WEBHOOK_URL).
+    // Tidak butuh D1, jadi tetap jalan walau binding database belum ada.
+    if (method === "POST" && parts[0] === "slack" && parts[1] === "post") {
+      const hook = env.SLACK_WEBHOOK_URL;
+      if (!hook) return json({ ok: false, error: "no_webhook" }, 503);
+      const b = await body(request);
+      const text = str(typeof b.text === "string" ? b.text : JSON.stringify(b.text || ""), 3000);
+      if (!text) return err("empty");
+      try {
+        const r = await fetch(hook, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        return json({ ok: r.ok }, r.ok ? 200 : 502);
+      } catch (e) {
+        return json({ ok: false, error: "webhook_failed" }, 502);
+      }
+    }
+
     if (!db) return err("bindings_missing", 503);
 
     if (parts[0] === "session") {

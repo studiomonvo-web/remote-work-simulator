@@ -50,6 +50,49 @@ details{padding:8px 0;border-bottom:1px solid var(--ln)}summary{cursor:pointer;f
 .pill{font-size:11px;padding:2px 6px;border-radius:10px;background:var(--sd);border:1px solid var(--ln)}
 .artinya{color:var(--mu);font-size:13px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--ln)}
 @media(max-width:820px){#app{grid-template-columns:1fr}#side{border-right:0;border-bottom:1px solid var(--ln);max-height:none}#right{border-left:0;border-top:1px solid var(--ln)}}
+/* Excel-style sheet */
+.fxbar{display:flex;align-items:center;gap:8px;background:var(--cd);border:1px solid var(--ln);border-radius:6px 6px 0 0;padding:6px 10px;font-size:13px}
+.fxbar .namebox{min-width:70px;text-align:center;font:700 13px ui-monospace,Menlo,monospace;border:1px solid var(--ln);border-radius:4px;padding:3px 6px;background:var(--sd)}
+.fxbar .fx{font-style:italic;color:var(--mu);font-weight:700}
+.fxbar .formula{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:13px ui-monospace,Menlo,monospace;color:var(--tx)}
+.sheet{overflow:auto;max-height:72vh;border:1px solid var(--ln);border-top:0;border-radius:0 0 6px 6px;background:var(--cd)}
+.sheet table{border-collapse:separate;border-spacing:0;min-width:820px;table-layout:fixed}
+.sheet th,.sheet td{border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);padding:6px 8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet thead th.col{position:sticky;top:0;z-index:3;background:var(--sd);text-align:center;font:700 12px ui-monospace,Menlo,monospace;color:var(--mu);height:22px}
+.sheet thead th.corner{left:0;z-index:5}
+.sheet td.rownum{position:sticky;left:0;z-index:2;background:var(--sd);text-align:center;font:12px ui-monospace,Menlo,monospace;color:var(--mu);width:34px;min-width:34px;max-width:34px;cursor:pointer}
+.sheet td.cell{cursor:cell;background:var(--cd)}
+.sheet td.cell:hover{outline:2px solid var(--ac);outline-offset:-2px}
+.sheet td.cell.sel{outline:2px solid var(--ac);outline-offset:-2px;background:var(--hl)}
+.sheet tr:hover td.cell{background:var(--sd)}
+.sheet tr:hover td.cell.sel{background:var(--hl)}
+.sheet .c-id{font:12px ui-monospace,Menlo,monospace}
+.sheet-hint{font-size:12px;color:var(--mu);margin:6px 0 0}
+/* Slack-like */
+.slack{display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:8px;overflow:hidden;background:var(--cd)}
+.slack-h{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--ln);background:var(--cd)}
+.slack-h .hash{font-size:20px;font-weight:700;color:var(--mu)}
+.slack-h .topic{font-size:12px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slack-h .sp{flex:1}
+.slack-body{padding:6px 0;max-height:58vh;overflow:auto}
+.slack-day{display:flex;align-items:center;gap:10px;padding:8px 12px;color:var(--mu);font-size:12px;font-weight:700}
+.slack-day:before,.slack-day:after{content:"";flex:1;height:1px;background:var(--ln)}
+.slack-msg{display:flex;gap:10px;padding:4px 12px}
+.slack-msg:hover{background:var(--sd)}
+.slack-av{flex:0 0 36px;width:36px;height:36px;border-radius:6px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.slack-mc{min-width:0;flex:1}
+.slack-mh{display:flex;align-items:baseline;gap:8px}
+.slack-mh b{font-size:14px}
+.slack-mh .ts{font-size:11px;color:var(--mu)}
+.slack-mt{font-size:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+.slack-rx{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.slack-rx .rx{font-size:12px;border:1px solid var(--ln);border-radius:12px;padding:1px 8px;background:var(--sd)}
+.slack-typing{padding:6px 12px;font-size:12px;color:var(--mu);border-top:1px solid var(--ln)}
+.slack-typing .dots{letter-spacing:2px}
+.slack-send{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--ln)}
+.slack-send input{flex:1;min-width:0;border:1px solid var(--ln);border-radius:6px;padding:8px 10px;background:var(--cd);color:var(--tx);font:inherit}
+.toast{position:fixed;right:16px;bottom:16px;background:#15202e;color:#fff;border:1px solid #243447;border-radius:8px;padding:10px 14px;font-size:13px;z-index:60;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;max-width:320px}
+.toast.show{opacity:1;transform:none}
 </style></head><body>
 <div id="top"></div><div id="app"><div id="side"></div><div id="main"></div><div id="right"></div></div>
 <script src="/scenarios.js"></script>
@@ -231,7 +274,7 @@ const TICKETS=[
 const QNAMES=["Ava Thompson","Liam O'Connor","Noah Williams","Emma Johnson","Oliver Brown","Sophia Lee","Mason Clark","Isabella Hall","Lucas Young","Mia Allen","Ethan King","Amelia Wright","James Scott","Harper Green","Benjamin Adams","Evelyn Baker","Henry Nelson","Charlotte Hill","Alexander Moore","Grace Martin","Daniel White","Chloe Harris","Michael Lewis","Victoria Walker","Sebastian Allen","Riley King","Jack Green","Aria Adams","Owen Baker","Scarlett Hill","Leo Nelson","Zoe Clark","Julian Hall","Nora Young","Gabriel King","Lily Allen","Isaac Wright","Hazel Scott","Anthony Green","Violet Adams","Dylan Hill","Ellie Baker","Luke Nelson","Stella Hall","Jace Young","Paisley King","Carter Allen","Aubree Wright","Wyatt Scott","Ella Green"];
 const QKBS=["KB-101","KB-205","KB-212","KB-305","KB-318","KB-401","KB-502","KB-601"];
 (window.SIM_SCENARIOS||[]).forEach((sc,idx)=>{
-  if(TICKETS.length>=100)return;
+  if(TICKETS.length>=250)return;
   const pri=sc.priority||"P3";
   TICKETS.push({id:sc.id,pri,sla:sc.minutes||30,req:QNAMES[idx%QNAMES.length],
    sub:bi(sc.title,sc.title),body:sc.situation,kb:QKBS[idx%QKBS.length],channel:"cs-team",
@@ -252,7 +295,7 @@ const MENU=[
 
 /* ===== State ===== */
 const KEY="skyline-sim-v1";
-let S={view:"start",sel:null,score:0,solved:0,miss:0,day:1,sim:540,note:"",
+let S={view:"start",sel:null,cell:null,score:0,solved:0,miss:0,day:1,sim:540,note:"",
   wf:{}, taken:{}, sent:{}, replyText:{}, choice:{}, slackRead:{}, kbRead:{}, thread:{}, interview:{},
   scen:null,scenDone:{},scenScore:0,overdue:{},
   clOut:""};
@@ -317,8 +360,8 @@ function rMain(){const m=$("#main");let h="";
   case S.view.startsWith("dm:"):h=dmView(S.view.slice(3));break;
   default:h=startView();
  }
-  m.innerHTML=`<div class="guidebar"><b class="${kindOf(S.view)}">${kindLabel(S.view)}</b> ${esc(guideFor(S.view))}</div>`+h;
- }
+   m.innerHTML=h;
+  }
 function rRight(){$("#right").innerHTML=
  card(bi("Account info","Info akun"),`Skyline Travel Co.<br><span class="mu">US/UK · ET · USD · Shift 9:00 AM – 5:00 PM ET</span>`)+
  card(bi("Service tiers","Tier layanan"),`<span class="pill ent">Enterprise Pro</span> ${bi("P1/P2 · first reply 15/30m · dedicated, money/safety or many customers.","P1/P2 · balasan 15/30m · khusus, uang/keselamatan atau banyak pelanggan.")}<br><br><span class="pill st">Starter</span> ${bi("P3/P4 · 4h/1 day · single customer, no wide impact.","P3/P4 · 4 jam/1 hari · satu pelanggan, dampak kecil.")}<br><span class="mu">${bi("See Rules & Scoring + How Remote Work Works.","Lihat Aturan & Skor + Cara Kerja Remote.")}</span>`)+
@@ -352,13 +395,46 @@ function rulesView(){
 function slaLeft(t){return t.due-S.sim}
 function slaCell(t){const l=t.due-S.sim,col=l<0?"#c62828":(l<=5?"#e65100":"#2e7d32");const txt=l<0?bi("overdue "+(-l)+"m","lewat "+(-l)+"m"):(l<=5?bi("due ","jatuh tempo ")+l+"m":l+"m");return `<td style="color:${col};font-weight:700">${txt}</td>`}
 function tierCell(t){return `<td><span class="pill ${t.tier=="Enterprise Pro"?"ent":"st"}">${t.tier}</span></td>`}
+const SHEET_COLS=[
+ {k:"id",w:"170px",t:bi("ID","ID")},
+ {k:"tier",w:"130px",t:bi("Tier","Tier")},
+ {k:"pri",w:"60px",t:bi("Pri","Pri")},
+ {k:"sub",w:"300px",t:bi("Subject","Subjek")},
+ {k:"req",w:"160px",t:bi("Requester","Peminta")},
+ {k:"kb",w:"90px",t:"KB"},
+ {k:"sla",w:"110px",t:bi("SLA left","Sisa SLA")},
+ {k:"st",w:"100px",t:bi("Status","Status")}
+];
+const colLetter=i=>String.fromCharCode(65+(i%26))+(i>=26?Math.floor(i/26):"");
+function cellRef(r,c){return colLetter(c)+(r+1)}
+function cellRaw(t,k){if(k=="id")return t.id;if(k=="tier")return t.tier;if(k=="pri")return t.pri;if(k=="sub")return p(t.sub);if(k=="req")return t.req;if(k=="kb")return t.kb;if(k=="sla"){const l=t.due-S.sim;return l<0?bi("overdue "+(-l)+"m","lewat "+(-l)+"m"):(l<=5?bi("due ","tempo ")+l+"m":l+"m")}if(k=="st")return S.sent[t.id]?bi("solved","selesai"):(S.taken[t.id]?bi("open","terbuka"):bi("new","baru"));return ""}
 function queueView(){
-  const rows=TICKETS.map(t=>{const st=S.sent[t.id]?bi("solved","selesai"):(S.taken[t.id]?bi("open","terbuka"):bi("new","baru"));return `<tr data-open="${t.id}" class="${S.sel===t.id?"on":""}"><td>${t.id}</td>${tierCell(t)}<td>${t.pri}</td><td>${esc(p(t.sub))}</td><td>${esc(t.req)}</td>${slaCell(t)}<td>${st}</td></tr>`}).join("");
-  const ent=TICKETS.filter(t=>t.tier=="Enterprise Pro").length,st=100-ent;
-  return `<p class="mu">${bi("Live queue — 100 tickets, SLA counts down in real time and flags overdue. Tiers link to Rules & Scoring and How Remote Work Works.","Antrean live — 100 tiket, SLA berjalan realtime dan menandai yang terlewat. Tier terhubung ke Aturan & Skor dan Cara Kerja Remote.")}</p>`+
-   `<p class="mu">${bi("Enterprise Pro","Enterprise Pro")}: ${ent} · ${bi("Starter","Starter")}: ${st} · ${bi("Take a ticket before working. ★ menus are required.","Ambil tiket sebelum kerja. Menu ★ wajib.")}</p>`+
-   `<div class="tw" style="max-height:70vh;overflow:auto"><table><tr>${["id","tier","pri","subject","requester","sla","status"].map(k=>`<th>${k.toUpperCase()}</th>`).join("")}</tr>${rows}</table></div>`;
-}
+   const sel=S.cell&&S.cell.r<TICKETS.length?S.cell:{r:0,c:0};
+   const selT=TICKETS[sel.r]||TICKETS[0];
+   const formula=cellRaw(selT,SHEET_COLS[sel.c].k);
+   const corner=`<th class="corner" style="width:34px"></th>`;
+   const head=corner+SHEET_COLS.map((c,i)=>`<th class="col" style="width:${c.w}">${colLetter(i)}</th>`).join("");
+   const rows=TICKETS.map((t,r)=>{
+     const cells=SHEET_COLS.map((c,ci)=>{
+       const isSel=sel.r===r&&sel.c===ci;
+       let inner;
+       if(c.k=="sla")inner=slaCell(t);
+       else if(c.k=="tier")inner=tierCell(t);
+       else if(c.k=="st"){const st=S.sent[t.id]?bi("solved","selesai"):(S.taken[t.id]?bi("open","terbuka"):bi("new","baru"));const col=S.sent[t.id]?"var(--ok)":(S.taken[t.id]?"var(--ac)":"var(--mu)");inner=`<span style="color:${col};font-weight:700">${esc(p(st))}</span>`}
+       else if(c.k=="id")inner=`<span class="c-id">${esc(t.id)}</span>`;
+       else if(c.k=="pri")inner=`<span style="font-weight:700">${esc(t.pri)}</span>`;
+       else inner=esc(cellRaw(t,c.k));
+       return `<td class="cell${isSel?" sel":""}" data-cell="${r},${ci}">${inner}</td>`;
+     }).join("");
+     return `<tr data-row="${r}"><td class="rownum" data-open="${t.id}">${r+1}</td>${cells}</tr>`;
+   }).join("");
+   const ent=TICKETS.filter(t=>t.tier=="Enterprise Pro").length;
+   return `<p class="mu">${bi("Live queue — spreadsheet view. Click any cell to inspect it in the formula bar; double-click a row (or click its row number) to open the ticket. SLA counts down live and flags overdue.","Antrean live — tampilan spreadsheet. Klik sel mana pun untuk melihat isinya di formula bar; klik dua kali baris (atau klik nomor baris) untuk membuka tiket. SLA berjalan realtime dan menandai yang terlewat.")}</p>`+
+    `<p class="mu">${bi("Enterprise Pro","Enterprise Pro")}: ${ent} · ${bi("Starter","Starter")}: ${TICKETS.length-ent} · ${TICKETS.length} ${bi("tickets","tiket")}. ★ ${bi("menus are required.","menu wajib.")}</p>`+
+    `<div class="fxbar"><span class="namebox">${cellRef(sel.r,sel.c)}</span><span class="fx">fx</span><span class="formula">${esc(formula)}</span></div>`+
+    `<div class="sheet"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`+
+    `<p class="sheet-hint">${bi("Tip: double-click a row to open it in Ticket View. Columns: A ID · B Tier · C Pri · D Subject · E Requester · F KB · G SLA · H Status.","Tips: klik dua kali baris untuk membuka di Detail Tiket. Kolom: A ID · B Tier · C Pri · D Subjek · E Peminta · F KB · G SLA · H Status.")}</p>`;
+ }
 function goldenCard(){return card(bi("7 Golden Rules","7 Golden Rules"),`<ol>${GOLDEN.map(g=>`<li>${esc(p(g))}</li>`).join("")}</ol>`)}
 function replyCheck(id,t){
  const txt=(S.replyText[id]||"").trim(),low=txt.toLowerCase();
@@ -389,10 +465,22 @@ function ticketView(){
  return `<div class="ticket-grid"><div class="tcol">${left}</div><div class="tcol chatcol">${chat}</div></div>`;
 }
 function canSend(t){if(!t)return false;return !!(S.replyText[t.id]||"").trim()}
+const AVCOL=["#1e3a5f","#3a2e1e","#2a3a2a","#3a1e2a","#2a2a3a","#1e3a3a","#3a3a1e"];
+function avColor(name){let h=0;for(let i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;return AVCOL[h%AVCOL.length]}
+function initials(name){return name.split(/\s+/).map(w=>w[0]||"").slice(0,2).join("").toUpperCase()}
+function slackTime(i){const base=9*60+5+i*7;return String(Math.floor(base/60)%12||12).padStart(2,"0")+":"+String(base%60).padStart(2,"0")+(Math.floor(base/60)<12?" AM":" PM")}
+const TOPIC={ "cs-team":bi("Customer Support · shift 9–5 ET · P1 15m / P2 30m","Customer Support · shift 9–5 ET · P1 15m / P2 30m"),"payment-escalations":bi("Payment incidents · P1 only","Insiden pembayaran · P1 saja"),"finance-updates":bi("Finance batch & 4:00 PM ET cut-off","Batch finance & cut-off 4:00 PM ET"),"kb-updates":bi("Knowledge base changes","Perubahan basis pengetahuan"),"announcements":bi("Company announcements","Pengumuman perusahaan"),"random":bi("Water cooler","Obrolan santai") };
 function slackView(ch){
- const msgs=SLACK[ch]||[];
- return card("#"+ch,msgs.map(m=>`<div class="m"><b>${esc(m.w)}</b>${esc(m.m)}</div>`).join("")||`<span class="mu">—</span>`)+
- (ch=="cs-team"?`<button class="btn" data-read="cs-team">${bi("Mark #cs-team read (step 1)","Tandai #cs-team sudah dibaca (langkah 1)")}</button>`:"");
+  const msgs=SLACK[ch]||[];
+  const body=msgs.length?msgs.map((m,i)=>{
+    const rx=i%3===0?`<span class="rx">👀 2</span>`:(i%3===1?`<span class="rx">✅ 1</span>`:`<span class="rx">🙌 3</span>`);
+    return `<div class="slack-msg"><div class="slack-av" style="background:${avColor(m.w)}">${esc(initials(m.w))}</div><div class="slack-mc"><div class="slack-mh"><b>${esc(m.w)}</b><span class="ts">${slackTime(i)}</span></div><div class="slack-mt">${esc(m.m)}</div><div class="slack-rx">${rx}</div></div></div>`;
+  }).join(""):`<div class="slack-msg"><span class="mu">—</span></div>`;
+  return `<div class="slack"><div class="slack-h"><span class="hash">#</span><div style="min-width:0"><div><b>${esc(ch)}</b> <span class="pill">${msgs.length}</span></div><div class="topic">${esc(p(TOPIC[ch]||""))}</div></div><span class="sp"></span><span class="pill">● ${bi("4 online","4 daring")}</span></div>`+
+   `<div class="slack-body"><div class="slack-day">${bi("Today","Hari ini")}</div>${body}</div>`+
+   `<div class="slack-typing"><b>Sarah</b> ${bi("is typing","sedang menulis")} <span class="dots">···</span></div>`+
+   `<div class="slack-send"><input id="slack-msg" data-ch="${ch}" placeholder="${esc(bi("Message #"+ch,"Tulis ke #"+ch))}"><button class="btn" data-slack-send="${ch}">${bi("Send","Kirim")}</button><button class="opt" data-slack-hook="${ch}" style="margin:0;width:auto;padding:8px 10px">${bi("Send to real Slack","Kirim ke Slack asli")}</button></div></div>`+
+   (ch=="cs-team"?`<button class="btn" data-read="cs-team">${bi("Mark #cs-team read (step 1)","Tandai #cs-team sudah dibaca (langkah 1)")}</button>`:"");
 }
 function dmView(who){
  const m=DM[who]||[];const t=TEAM[who];
@@ -524,6 +612,27 @@ function genCover(){const v=id=>{const el=document.getElementById(id);return el?
  const sign=uk?`Yours sincerely,\n${name}`:`Best regards,\n${name}`;
  S.clOut=[greet,"",open,body,"",close,"",sign].join("\n");save();rMain()}
 
+/* ===== Slack delivery (real webhook via /api/slack/post, local fallback) ===== */
+function toast(msg){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";document.body.appendChild(t)}t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2400)}
+async function slackPost(text,ch){
+  let delivered=false;
+  try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);const r=await fetch("/api/slack/post",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({channel:ch,text}),signal:ctl.signal});clearTimeout(to);if(r.ok){const j=await r.json();delivered=!!j.ok}}catch(e){}
+  return delivered;
+}
+async function slackSend(ch){
+  const inp=document.getElementById("slack-msg");const text=(inp?inp.value:"").trim();if(!text)return;
+  const delivered=await slackPost(text,ch);
+  (SLACK[ch]||(SLACK[ch]=[])).push({w:p(bi("You","Anda")),m:text});
+  if(S.view=="slack"||(S.view=="ch:"+ch))rMain();
+  toast(delivered?bi("Posted to #"+ch+" via Slack webhook","Terkirim ke #"+ch+" via webhook Slack"):bi("Added locally (no Slack backend connected)","Ditambah lokal (backend Slack belum tersambung)"));
+}
+async function slackHook(ch){
+  const inp=document.getElementById("slack-msg");const text=(inp?inp.value:"").trim();
+  const payload=text||("#"+ch+" — "+p(TOPIC[ch]||bi("update","update")));
+  const delivered=await slackPost(payload,ch);
+  toast(delivered?bi("Delivered to real Slack #"+ch,"Terkirim ke Slack asli #"+ch):bi("No Slack backend: set SLACK_WEBHOOK_URL on the Worker (see README).","Belum ada backend Slack: atur SLACK_WEBHOOK_URL di Worker (lihat README)."));
+}
+
 /* ===== Events ===== */
 document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
  if(x=g("[data-l]")){lang=x.dataset.l;save();all();return}
@@ -533,7 +642,10 @@ document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
   if(x=g("[data-scen-back]")){S.scen=null;save();all();return}
   if(x=g("[data-scen-choice]")){const id=x.dataset.id,list=window.SIM_SCENARIOS||[],s=list.find(q=>q.id===id);if(s&&!S.scenDone[id]){const ci=+x.dataset.scenChoice,c=s.choices[ci];S.scenDone[id]={choice:ci,score:c.score};S.scenScore=(S.scenScore||0)+c.score;save();all()}return}
   if(x=g("[data-scen-next]")){const list=window.SIM_SCENARIOS||[];const i=list.findIndex(q=>q.id===S.scen);S.scen=list[(i+1)%list.length].id;save();all();return}
- if(x=g("[data-open]")){S.sel=x.dataset.open;S.view="ticket";if(!S.taken[S.sel])S.taken[S.sel]=1;save();all();return}
+ if(x=g("[data-cell]")){const p2=x.dataset.cell.split(",");S.cell={r:+p2[0],c:+p2[1]};rMain();return}
+  if(x=g("[data-slack-send]")){slackSend(x.dataset.slackSend);return}
+  if(x=g("[data-slack-hook]")){slackHook(x.dataset.slackHook);return}
+  if(x=g("[data-open]")){S.sel=x.dataset.open;S.view="ticket";if(!S.taken[S.sel])S.taken[S.sel]=1;save();all();return}
  if(x=g("[data-take]")){S.taken[x.dataset.take]=1;save();rMain();return}
  if(x=g("[data-wf]")){const id=x.dataset.id,k=x.dataset.wf;wfOf(id)[k]=1;if(k=="slack")S.slackRead[id]=1;if(k=="kb")S.kbRead[id]=1;save();rMain();return}
  if(x=g("[data-read]")){const t=TICKETS[0];wfOf(t.id).slack=1;S.slackRead[t.id]=1;save();rMain();return}
@@ -546,6 +658,8 @@ document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
 });
 document.addEventListener("input",e=>{if(e.target.id=="reply"&&S.sel){S.replyText[S.sel]=e.target.value;const k=$("#main .chat-chk");if(k)k.innerHTML=replyCheck(S.sel).html;const pv=$("#reply-preview");if(pv){pv.style.display=e.target.value.trim()?"":"none";const bb=pv.querySelector(".bub");if(bb)bb.textContent=e.target.value}const b=$("#send");if(b)b.disabled=!canSend(TICKETS.find(t=>t.id===S.sel));save()}if(e.target.id=="note"){S.note=e.target.value;save()}if(e.target.classList&&e.target.classList.contains("iv-ans")){S.interview[e.target.dataset.i]=e.target.value;save()}});
 document.addEventListener("change",e=>{if(e.target.id=="ticket-select"){S.sel=e.target.value;S.view="ticket";if(!S.taken[S.sel])S.taken[S.sel]=1;save();all()}});
+document.addEventListener("dblclick",e=>{const row=e.target.closest("[data-row]");if(row&&S.view=="queue"){const t=TICKETS[+row.dataset.row];if(t){S.sel=t.id;S.view="ticket";if(!S.taken[S.sel])S.taken[S.sel]=1;save();all()}}});
+document.addEventListener("keydown",e=>{if(e.target.id=="slack-msg"&&e.key=="Enter"){e.preventDefault();const ch=e.target.dataset.ch;slackSend(ch)}});
 function templateFor(t){const first=t.req.split(" ")[0];const th=S.thread[t.id]||[];const ongoing=th.some(m=>m.d=="out");
  if(ongoing){const en="Hi "+first+", thanks for the update. I've noted that and will proceed with the next step by [TIME ET]. I'll confirm as soon as it's done.\nKind regards,\n[Your name]";const idn="Halo "+first+", terima kasih atas kabarnya. Saya sudah mencatat dan akan lanjut dengan langkah berikutnya sebelum [WAKTU ET]. Saya konfirmasi begitu selesai.\nSalam,\n[Nama Anda]";return lang=="id"?idn:en}
  const map={"SC-sup-travel-refund":0,"SC-sup-dup-charge":1,"SC-sup-callback":2,"SC-sup-no-access":2,"SC-sup-voucher":0};const tpl=TEMPLATES[map[t.id]||0];return (lang=="id"?tpl.idn:tpl.en).replace(/\[Name\]/g,first).replace(/\[Nama\]/g,first)}
