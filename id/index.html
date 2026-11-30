@@ -69,8 +69,11 @@ details{padding:8px 0;border-bottom:1px solid var(--ln)}summary{cursor:pointer;f
 .sheet .c-id{font:12px ui-monospace,Menlo,monospace}
 .sheet-hint{font-size:12px;color:var(--mu);margin:6px 0 0}
 .sheet-wrap{border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+#app.wide{grid-template-columns:1fr}
+#app.wide #side,#app.wide #right{display:none}
+#app.wide #main{padding:10px 14px}
 .sheet-scroll{overflow:auto;max-height:74vh}
-.sheet-edit{border-collapse:separate;border-spacing:0;width:100%;min-width:920px;table-layout:fixed}
+.sheet-edit{border-collapse:separate;border-spacing:0;width:100%;min-width:1500px;table-layout:fixed}
 .sheet-edit th{position:sticky;top:0;z-index:2;background:#1F3A5F;color:#fff;font-size:12px;text-align:left;padding:8px;border:0}
 .sheet-edit td{border:0;padding:0;vertical-align:top}
 .sheet-edit tbody tr:nth-child(even) td{background:var(--sd)}
@@ -318,7 +321,7 @@ const sft=()=>String(Math.floor(S.sim/60)).padStart(2,"0")+":"+String(S.sim%60).
 const wfOf=id=>S.wf[id]||(S.wf[id]={slack:0,kb:0,diag:0,choice:null,sent:0});
 
 /* ===== Render ===== */
-function rTop(){$("#top").innerHTML=`<b>Skyline Travel Co.</b><span>| ${bi("Support (remote)","Support (remote)")} · ET · USD</span><span class="sp"></span><button data-l="en" class="${lang=="en"?"on":""}">EN</button><button data-l="id" class="${lang=="id"?"on":""}">ID</button><span id="clk">${sft()}</span><span class="pill" title="build">v101</span>`;document.documentElement.lang=lang}
+function rTop(){$("#top").innerHTML=`<b>Skyline Travel Co.</b><span>| ${bi("Support (remote)","Support (remote)")} · ET · USD</span><span class="sp"></span><button data-l="en" class="${lang=="en"?"on":""}">EN</button><button data-l="id" class="${lang=="id"?"on":""}">ID</button><span id="clk">${sft()}</span><span class="pill" title="build">v102</span>`;document.documentElement.lang=lang}
 function rSide(){let h="";MENU.forEach(gr=>{h+=`<div class="h">${p(gr.g)}</div>`;gr.items.forEach(([id,label,star])=>{const k=kindOf(id);h+=`<a data-v="${esc(id)}" class="${S.view===id?"on":""}"><span>${star?'<span class="star">★</span> ':''}${p(label)}</span><span class="kbadge ${k}">${k=="practice"?bi("P","L"):bi("T","T")}</span></a>`})});$("#side").innerHTML=h}
 function card(title,body){return `<div class="cd"><h3>${title}</h3>${body}</div>`}
 const TPLViews=["start","rules","kb","tpl","slacktpl","glossary","escal","polite","how","cover","jobs"];
@@ -391,7 +394,7 @@ const JOBS=[
  ["Customer Care Advisor (Remote, UK)","Beacon Travel","United Kingdom · Remote","https://www.totaljobs.com/jobs/remote-customer-service"]
 ];
 function jobsView(){return card(bi("Live Jobs — UK & US Remote","Lowongan Live — Remote UK & US"),`<p class="mu">${bi("Daftar contoh peran support remote UK/US. Klik sumber untuk cek lowongan terbaru (listing bisa berubah).","Sample UK/US remote support roles. Open the source for the latest listings (they change).")}</p><div class="rg">${JOBS.map(j=>`<article class="cd"><h3>${esc(j[0])}</h3><p class="mu">${esc(j[1])}</p><p>${esc(j[2])}</p><a href="${j[3]}" target="_blank" rel="noopener" style="color:var(--ac)">${esc(j[3].split("/")[2])}</a></article>`).join("")}</div>`)}
-function all(){rTop();rSide();rMain();rRight()}
+function all(){const ap=document.getElementById("app");if(ap)ap.classList.toggle("wide",S.view==="queue");rTop();rSide();rMain();rRight()}
 
 /* Views */
 function startView(){
@@ -439,7 +442,7 @@ function buildSheets(){
 const SHEETS=buildSheets();
 function sheetBlock(tab){
   const sh=SHEETS[tab];if(!sh)return "";
-  const head=`<tr>${SHEET_HEAD.map((h,c)=>`<th style="width:${SHEET_W[c]}px">${esc(h)}</th>`).join("")}</tr>`;
+  const head=`<tr>${SHEET_HEAD.map((h,c)=>`<th style="width:${SHEET_W[c]*3}px">${esc(h)}</th>`).join("")}</tr>`;
   const rows=sh.rows.map((row,r)=>{
     const cells=row.map((val,c)=>{const key=tab+":"+r+":"+c;const v=(S.sheetEdits&&S.sheetEdits[key]!=null)?S.sheetEdits[key]:val;const long=SHEET_LONG.indexOf(c)>=0;
       return `<td>${long?`<textarea class="scell" rows="2" data-sheet="${tab}" data-row="${r}" data-col="${c}">${esc(v)}</textarea>`:`<input class="scell" data-sheet="${tab}" data-row="${r}" data-col="${c}" value="${esc(v)}">`}</td>`;
