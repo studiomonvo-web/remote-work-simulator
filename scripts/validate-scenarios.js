@@ -99,7 +99,7 @@ if (!fs.existsSync(assetsIgnorePath)) {
   errors.push("Missing .assetsignore to keep application source files out of public assets");
 } else {
   const assetsIgnore = fs.readFileSync(assetsIgnorePath, "utf8");
-  for (const asset of ["!index.html", "!en/index.html", "!id/index.html", "!scenarios.js"]) {
+  for (const asset of ["!index.html", "!en/index.html", "!id/index.html", "!scenarios.js", "!support-exercises.js"]) {
     if (!assetsIgnore.split(/\r?\n/).includes(asset)) errors.push(`.assetsignore must allow ${asset.slice(1)}`);
   }
 }

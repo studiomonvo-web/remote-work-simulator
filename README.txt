@@ -66,7 +66,8 @@ DEPLOY (sekali)
    supaya pipeline/Workers Builds tidak pernah gagal di tahap build.
    Validasi manual (opsional): `npm run validate`.
    Aset publik bersumber dari root; `.assetsignore` hanya mengizinkan
-   `index.html`, `en/index.html`, `id/index.html`, dan `scenarios.js`,
+   `index.html`, `en/index.html`, `id/index.html`, `scenarios.js`, dan
+   `support-exercises.js`,
    jadi file kode/API tidak dipublikasikan.
 7. Deploy Worker: `npm run deploy` (atau `npx wrangler deploy`).
    Untuk Workers Builds, gunakan repo ini dengan perintah deploy `npx wrangler deploy`
@@ -88,6 +89,17 @@ TAMPILAN EXCEL + SLACK ASLI (BARU)
   kondisional SLA. Klik dua kali baris (atau nomor baris) untuk membuka tiket.
 - Slack kini punya tampilan realistis (avatar, jam, reaksi, indikator menulis,
   topik channel) dan tombol "Send to real Slack".
+
+50 WORKBOOK EXCEL CUSTOMER SUPPORT (BARU)
+-----------------------------------------
+- Buka "Excel Support Workbooks" untuk 50 latihan praktis customer service/support
+  dalam English, dengan contoh pasar, mata uang, dan instruksi yang cocok untuk US/UK.
+- Setiap latihan dapat dikerjakan di aplikasi atau diunduh sebagai file .xlsx
+  mandiri. Setiap file berisi tepat 10 worksheet: brief, ticket register,
+  customer profile, contact history, order/billing, SLA/KPIs, policy check,
+  reply draft, escalation/handoff, dan QA/outcome.
+- Jawaban di aplikasi disimpan lokal pada browser. Workbook .xlsx yang diunduh
+  turut menyertakan jawaban yang telah diisi.
 
 INTEGRASI SLACK ASLI (Incoming Webhook)
 ---------------------------------------
