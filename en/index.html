@@ -116,6 +116,7 @@ details{padding:8px 0;border-bottom:1px solid var(--ln)}summary{cursor:pointer;f
 </style></head><body>
 <div id="top"></div><div id="app"><div id="side"></div><div id="main"></div><div id="right"></div></div>
 <script src="/scenarios.js"></script>
+<script src="/kb-extra.js"></script>
 <script>
 window.FORCE_LANG="en";
 const $=s=>document.querySelector(s);
@@ -173,6 +174,8 @@ const KB=[
  {id:"KB-502",t:bi("Handoff note","Catatan serah terima"),en:"Use the 6-line template; the reader must not need to ask questions.",idn:"Pakai template 6 baris; pembaca tidak perlu bertanya lagi."},
  {id:"KB-601",t:bi("Tone","Nada bicara"),en:"Use the customer's name, apologize once, state facts, end with a clear next step. Avoid \"maybe\", \"I think\", \"we'll try\".",idn:"Pakai nama pelanggan, minta maaf sekali, sebut fakta, akhiri dengan langkah berikutnya yang jelas. Hindari \"maybe\", \"I think\", \"we'll try\"."}
 ];
+/* Add the 100 extended knowledge base articles (kb-extra.js). */
+KB.push(...(window.KB_EXTRA||[]).map(k=>({id:k.id,t:bi(k.ten,k.tid),en:k.en,idn:k.idn})));
 const TEMPLATES=[
  {t:bi("Refund / voucher","Refund / voucher"),en:"Hi [Name],\nThanks for your patience. I've checked booking [BOOKING REF]: your outbound flight on [DATE] was canceled by the airline, and your return flight on [DATE] is still active.\nPer our policy (KB-212) you have two options:\n1) Cash refund for the canceled flight only: [AMOUNT], processed in [X] business days to your [PAYMENT METHOD].\n2) Travel voucher: [AMOUNT], valid for [X] months.\nYour return flight will NOT be changed unless you ask us to.\nPlease reply \"1\" or \"2\" by [TIME/DATE] so I can proceed.\nKind regards,\n[Your name]",idn:"Halo [Nama], terima kasih atas kesabarannya. Saya sudah cek booking [KODE BOOKING]: penerbangan pergi Anda pada [TANGGAL] dibatalkan maskapai, dan penerbangan pulang Anda pada [TANGGAL] masih aktif. Sesuai kebijakan (KB-212) ada dua opsi: 1) Refund tunai untuk penerbangan yang dibatalkan saja: [NOMINAL], diproses [X] hari kerja ke [METODE BAYAR]. 2) Voucher: [NOMINAL], berlaku [X] bulan. Penerbangan pulang TIDAK akan diubah kecuali Anda memintanya. Balas \"1\" atau \"2\" sebelum [WAKTU/TANGGAL] agar saya lanjut. Salam, [Nama Anda]"},
  {t:bi("Duplicate charge","Tagihan ganda"),en:"Hi [Name],\nThanks for flagging this. I checked transaction [TRANSACTION ID] and see two charges on [DATE]. Per KB-305, since both are settled I will refund one of them, [AMOUNT], to your [PAYMENT METHOD] within [X] business days. You will receive a confirmation once it is submitted.\nKind regards,\n[Your name]",idn:"Halo [Nama], terima kasih sudah melaporkan. Saya cek transaksi [TRANSACTION ID] dan melihat dua tagihan pada [TANGGAL]. Sesuai KB-305, karena keduanya settled saya akan refund satu, [NOMINAL], ke [METODE BAYAR] dalam [X] hari kerja. Anda akan menerima konfirmasi setelah dikirim. Salam, [Nama Anda]"},
