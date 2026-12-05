@@ -69,9 +69,6 @@ details{padding:8px 0;border-bottom:1px solid var(--ln)}summary{cursor:pointer;f
 .sheet .c-id{font:12px ui-monospace,Menlo,monospace}
 .sheet-hint{font-size:12px;color:var(--mu);margin:6px 0 0}
 .sheet-wrap{border:1px solid var(--ln);border-radius:8px;overflow:hidden}
-#app.wide{grid-template-columns:1fr}
-#app.wide #side,#app.wide #right{display:none}
-#app.wide #main{padding:10px 14px}
 .sheet-scroll{overflow:auto;max-height:74vh}
 .sheet-edit{border-collapse:separate;border-spacing:0;width:100%;min-width:1500px;table-layout:fixed}
 .sheet-edit th{position:sticky;top:0;z-index:2;background:#1F3A5F;color:#fff;font-size:12px;text-align:left;padding:8px;border:0}
@@ -325,7 +322,7 @@ const sft=()=>String(Math.floor(S.sim/60)).padStart(2,"0")+":"+String(S.sim%60).
 const wfOf=id=>S.wf[id]||(S.wf[id]={slack:0,kb:0,diag:0,choice:null,sent:0});
 
 /* ===== Render ===== */
-function rTop(){$("#top").innerHTML=`<b>Skyline Travel Co.</b><span>| ${bi("Support (remote)","Support (remote)")} · ET · USD</span><span class="sp"></span><button data-l="en" class="${lang=="en"?"on":""}">EN</button><button data-l="id" class="${lang=="id"?"on":""}">ID</button><span id="clk">${sft()}</span><span class="pill" title="build">v105</span>`;document.documentElement.lang=lang}
+function rTop(){$("#top").innerHTML=`<b>Skyline Travel Co.</b><span>| ${bi("Support (remote)","Support (remote)")} · ET · USD</span><span class="sp"></span><button data-l="en" class="${lang=="en"?"on":""}">EN</button><button data-l="id" class="${lang=="id"?"on":""}">ID</button><span id="clk">${sft()}</span><span class="pill" title="build">v108</span>`;document.documentElement.lang=lang}
 function rSide(){let h="";MENU.forEach(gr=>{h+=`<div class="h">${p(gr.g)}</div>`;gr.items.forEach(([id,label,star])=>{const k=kindOf(id);h+=`<a data-v="${esc(id)}" class="${S.view===id?"on":""}"><span>${star?'<span class="star">★</span> ':''}${p(label)}</span><span class="kbadge ${k}">${k=="practice"?bi("P","L"):bi("T","T")}</span></a>`})});$("#side").innerHTML=h}
 function card(title,body){return `<div class="cd"><h3>${title}</h3>${body}</div>`}
 function autosize(el){if(!el)return;el.style.height="auto";el.style.height=(el.scrollHeight)+"px"}
@@ -400,7 +397,7 @@ const JOBS=[
  ["Customer Care Advisor (Remote, UK)","Beacon Travel","United Kingdom · Remote","https://www.totaljobs.com/jobs/remote-customer-service"]
 ];
 function jobsView(){return card(bi("Live Jobs — UK & US Remote","Lowongan Live — Remote UK & US"),`<p class="mu">${bi("Daftar contoh peran support remote UK/US. Klik sumber untuk cek lowongan terbaru (listing bisa berubah).","Sample UK/US remote support roles. Open the source for the latest listings (they change).")}</p><div class="rg">${JOBS.map(j=>`<article class="cd"><h3>${esc(j[0])}</h3><p class="mu">${esc(j[1])}</p><p>${esc(j[2])}</p><a href="${j[3]}" target="_blank" rel="noopener" style="color:var(--ac)">${esc(j[3].split("/")[2])}</a></article>`).join("")}</div>`)}
-function all(){const ap=document.getElementById("app");if(ap)ap.classList.toggle("wide",S.view==="queue");rTop();rSide();rMain();rRight()}
+function all(){rTop();rSide();rMain();rRight()}
 
 /* Views */
 function startView(){
@@ -697,9 +694,8 @@ document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
  if(x=g("[data-cl-copy]")){if(navigator.clipboard&&S.clOut){navigator.clipboard.writeText(S.clOut);x.textContent=bi("Tersalin","Copied");setTimeout(()=>x.textContent=bi("Copy","Salin"),1200)}return}
 });
 document.addEventListener("input",e=>{if(e.target.id=="reply"&&S.sel){S.replyText[S.sel]=e.target.value;const k=$("#main .chat-chk");if(k)k.innerHTML=replyCheck(S.sel).html;const pv=$("#reply-preview");if(pv){pv.style.display=e.target.value.trim()?"":"none";const bb=pv.querySelector(".bub");if(bb)bb.textContent=e.target.value}const b=$("#send");if(b)b.disabled=!canSend(TICKETS.find(t=>t.id===S.sel));save()}if(e.target.id=="note"){S.note=e.target.value;save()}if(e.target.classList&&e.target.classList.contains("iv-ans")){S.interview[e.target.dataset.i]=e.target.value;save()}});
-document.addEventListener("input",e=>{if(e.target.classList&&e.target.classList.contains("scell"))autosize(e.target)});
-document.addEventListener("change",e=>{if(e.target.id=="ticket-select"){S.sel=e.target.value;S.view="ticket";if(!S.taken[S.sel])S.taken[S.sel]=1;save();all()}else if(e.target.classList&&e.target.classList.contains("scell")){const k=e.target.dataset.sheet+":"+e.target.dataset.row+":"+e.target.dataset.col;if(!S.sheetEdits)S.sheetEdits={};S.sheetEdits[k]=e.target.value;save()}});
-document.addEventListener("dblclick",e=>{const row=e.target.closest("[data-row]");if(row&&S.view=="queue"){const t=TICKETS[+row.dataset.row];if(t){S.sel=t.id;S.view="ticket";if(!S.taken[S.sel])S.taken[S.sel]=1;save();all()}}});
+document.addEventListener("input",e=>{if(e.target.classList&&e.target.classList.contains("scell")){autosize(e.target);const k=e.target.dataset.sheet+":"+e.target.dataset.row+":"+e.target.dataset.col;if(!S.sheetEdits)S.sheetEdits={};S.sheetEdits[k]=e.target.value;e.target.classList.remove("clue");save()}});
+document.addEventListener("change",e=>{if(e.target.id=="ticket-select"){S.sel=e.target.value;S.view="ticket";if(!S.taken[S.sel])S.taken[S.sel]=1;save();all()}});
 document.addEventListener("keydown",e=>{if(e.target.id=="slack-msg"&&e.key=="Enter"){e.preventDefault();const ch=e.target.dataset.ch;slackSend(ch)}});
 function templateFor(t){const first=t.req.split(" ")[0];const th=S.thread[t.id]||[];const ongoing=th.some(m=>m.d=="out");
  if(ongoing){const en="Hi "+first+", thanks for the update. I've noted that and will proceed with the next step by [TIME ET]. I'll confirm as soon as it's done.\nKind regards,\n[Your name]";const idn="Halo "+first+", terima kasih atas kabarnya. Saya sudah mencatat dan akan lanjut dengan langkah berikutnya sebelum [WAKTU ET]. Saya konfirmasi begitu selesai.\nSalam,\n[Nama Anda]";return lang=="id"?idn:en}
@@ -709,7 +705,7 @@ function handNote(){return `TICKET: ${S.sel} · P2 · open\nCUSTOMER NEED: [need
 
 /* clock */
 setInterval(()=>{if(S.sim<1020)S.sim++;const c=$("#clk");if(c)c.textContent=sft()},4000);
-setInterval(()=>{let chg=false;TICKETS.forEach(t=>{if(!S.sent[t.id]&&t.due<S.sim&&!S.overdue[t.id]){S.overdue[t.id]=1;S.miss++;chg=true}});if(chg)save();if(S.view=="queue")rMain()},5000);
+setInterval(()=>{let chg=false;TICKETS.forEach(t=>{if(!S.sent[t.id]&&t.due<S.sim&&!S.overdue[t.id]){S.overdue[t.id]=1;S.miss++;chg=true}});if(chg)save();if(S.view=="queue"&&!(document.activeElement&&document.activeElement.classList.contains("scell")))rMain()},5000);
 setInterval(()=>{const ae=document.activeElement;const th=S.sel?(S.thread[S.sel]||[]):[];const last=th[th.length-1];if(S.view=="ticket"&&S.sel&&last&&last.d=="out"&&!(ae&&ae.id=="reply")&&Math.random()<0.5)autoIncoming(S.sel)},20000);
 
 load();all();
