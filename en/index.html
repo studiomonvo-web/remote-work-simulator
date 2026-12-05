@@ -80,6 +80,8 @@ details{padding:8px 0;border-bottom:1px solid var(--ln)}summary{cursor:pointer;f
 .sheet-edit .scell{width:100%;border:0;background:transparent;color:#000;font:inherit;font-size:13px;padding:6px 8px}
 .sheet-edit .scell:focus{outline:2px solid var(--ac);outline-offset:-2px;background:var(--cd)}
 .sheet-edit textarea.scell{min-height:40px;overflow:hidden;resize:none;line-height:1.45}
+.sheet-edit .exercise-cell{width:100%;min-height:40px;border:0;background:transparent;color:var(--tx);font:inherit;font-size:13px;padding:6px 8px;line-height:1.45;resize:vertical}
+.sheet-edit .exercise-cell:focus{outline:2px solid var(--ac);outline-offset:-2px;background:var(--cd)}
 .sheet-title{background:#1F3A5F;color:#fff;padding:8px 12px;font-size:13px;border-radius:8px 8px 0 0}
 .sheet-title .pill{background:#2c4a73;color:#cfe0ff;border-color:#3d5f8f}
 .kbbox{margin-top:12px;background:#fff;border:0;border-radius:8px;padding:10px 12px;color:#000}
@@ -116,6 +118,7 @@ details{padding:8px 0;border-bottom:1px solid var(--ln)}summary{cursor:pointer;f
 </style></head><body>
 <div id="top"></div><div id="app"><div id="side"></div><div id="main"></div><div id="right"></div></div>
 <script src="/scenarios.js"></script>
+<script src="/support-exercises.js"></script>
 <script>
 window.FORCE_LANG="en";
 const $=s=>document.querySelector(s);
@@ -308,7 +311,7 @@ const MENU=[
  {g:bi("START HERE","MULAI DI SINI"),items:[["start",bi("Start Here","Mulai di sini"),1],["rules",bi("Rules & Scoring","Aturan & skor"),0]]},
  {g:bi("CORE WORK","PEKERJAAN INTI"),items:[["queue",bi("Ticket Queue","Antrean Tiket"),1],["ticket",bi("Ticket View","Detail Tiket"),1],["slack",bi("Slack","Slack"),1],["hand",bi("Handoff Note","Catatan Serah Terima"),0]]},
  {g:bi("TOOLBOX","PERKAKAS"),items:[["kb",bi("Knowledge Base","Basis Pengetahuan"),1],["tpl",bi("Customer Reply Templates","Template Balasan Pelanggan"),0],["slacktpl",bi("Slack & DM Templates","Template Slack & DM"),0],["glossary",bi("Glossary","Glosarium"),0],["escal",bi("Escalation Checklist","Checklist Eskalasi"),0],["polite",bi("Polite Phrases","Frasa Sopan"),0]]},
- {g:bi("PRACTICE & CAREER","LATIHAN & KARIER"),items:[["scenarios",bi("Scenario Library","Perpustakaan Skenario"),0],["board",bi("Class Board","Papan Kelas"),0],["report",bi("My Report Card","Rapor Saya"),0],["how",bi("How Remote Work Works","Cara Kerja Remote"),0],["cover",bi("Cover Letter Maker","Pembuat Cover Letter"),0],["interview",bi("Interview Practice","Latihan Wawancara"),0],["jobs",bi("Live Jobs (UK/US Remote)","Lowongan Live (Remote UK/US)"),0]]},
+ {g:bi("PRACTICE & CAREER","LATIHAN & KARIER"),items:[["exercises",bi("Excel Support Workbooks","Workbook Excel Customer Support"),0],["scenarios",bi("Scenario Library","Perpustakaan Skenario"),0],["board",bi("Class Board","Papan Kelas"),0],["report",bi("My Report Card","Rapor Saya"),0],["how",bi("How Remote Work Works","Cara Kerja Remote"),0],["cover",bi("Cover Letter Maker","Pembuat Cover Letter"),0],["interview",bi("Interview Practice","Latihan Wawancara"),0],["jobs",bi("Live Jobs (UK/US Remote)","Lowongan Live (Remote UK/US)"),0]]},
  {g:bi("CHANNELS","CHANNEL"),items:CHANNELS.map(c=>["ch:"+c.id,bi(c.name,c.name),0])},
  {g:bi("DMS","DM"),items:[["dm:sarah",bi("Sarah Mitchell (Team Lead)","Sarah Mitchell (Team Lead)"),0],["dm:daniel",bi("Daniel Brooks (Finance)","Daniel Brooks (Finance)"),0],["dm:priya",bi("Priya Nair (Engineering)","Priya Nair (Engineering)"),0],["dm:emily",bi("Emily Carter (QA/KB)","Emily Carter (QA/KB)"),0],["dm:tom",bi("Tom Hargreaves (Head, P1)","Tom Hargreaves (Head, P1)"),0],["dm:coach",bi("Coach","Coach"),0]]}
 ];
@@ -318,9 +321,10 @@ const KEY="skyline-sim-v1";
 let S={view:"start",sel:null,cell:null,score:0,solved:0,miss:0,day:1,sim:540,note:"",sheetTab:0,sheetEdits:{},
   wf:{}, taken:{}, sent:{}, replyText:{}, choice:{}, slackRead:{}, kbRead:{}, thread:{}, interview:{},
   scen:null,scenDone:{},scenScore:0,overdue:{},
+  exerciseId:"cs-exercise-01",exerciseTab:0,exerciseEdits:{},
   clOut:""};
-function save(){try{localStorage.setItem(KEY,JSON.stringify({score:S.score,solved:S.solved,miss:S.miss,note:S.note,wf:S.wf,taken:S.taken,sent:S.sent,replyText:S.replyText,choice:S.choice,slackRead:S.slackRead,kbRead:S.kbRead,thread:S.thread,interview:S.interview,clOut:S.clOut,scenDone:S.scenDone,scenScore:S.scenScore,overdue:S.overdue,sheetTab:S.sheetTab,sheetEdits:S.sheetEdits}))}catch(e){}}
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,j);if(!S.wf)S.wf={};if(!S.taken)S.taken={};S.sent={};if(!S.choice)S.choice={};S.replyText={};if(!S.slackRead)S.slackRead={};if(!S.kbRead)S.kbRead={};if(!S.thread)S.thread={};if(!S.interview)S.interview={};if(!S.scenDone)S.scenDone={};if(typeof S.scenScore!="number")S.scenScore=0;if(!S.overdue)S.overdue={};if(typeof S.sheetTab!="number")S.sheetTab=0;if(!S.sheetEdits)S.sheetEdits={}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({score:S.score,solved:S.solved,miss:S.miss,note:S.note,wf:S.wf,taken:S.taken,sent:S.sent,replyText:S.replyText,choice:S.choice,slackRead:S.slackRead,kbRead:S.kbRead,thread:S.thread,interview:S.interview,clOut:S.clOut,scenDone:S.scenDone,scenScore:S.scenScore,overdue:S.overdue,sheetTab:S.sheetTab,sheetEdits:S.sheetEdits,exerciseId:S.exerciseId,exerciseTab:S.exerciseTab,exerciseEdits:S.exerciseEdits}))}catch(e){}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,j);if(!S.wf)S.wf={};if(!S.taken)S.taken={};S.sent={};if(!S.choice)S.choice={};S.replyText={};if(!S.slackRead)S.slackRead={};if(!S.kbRead)S.kbRead={};if(!S.thread)S.thread={};if(!S.interview)S.interview={};if(!S.scenDone)S.scenDone={};if(typeof S.scenScore!="number")S.scenScore=0;if(!S.overdue)S.overdue={};if(typeof S.sheetTab!="number")S.sheetTab=0;if(!S.sheetEdits)S.sheetEdits={};if(typeof S.exerciseId!="string")S.exerciseId="cs-exercise-01";if(typeof S.exerciseTab!="number")S.exerciseTab=0;if(!S.exerciseEdits)S.exerciseEdits={}}catch(e){}}
 const sft=()=>String(Math.floor(S.sim/60)).padStart(2,"0")+":"+String(S.sim%60).padStart(2,"0")+" ET";
 const wfOf=id=>S.wf[id]||(S.wf[id]={slack:0,kb:0,diag:0,choice:null,sent:0});
 
@@ -352,6 +356,7 @@ const VG={
  cover:bi("Fill the fields, Generate the cover letter, then Copy.","Isi kolom, Buat cover letter, lalu Salin."),
  interview:bi("Answer in English, use an answer template, then edit.","Jawab dalam English, pakai template jawaban, lalu edit."),
  jobs:bi("Open a source link for live UK/US remote roles.","Buka tautan sumber untuk lowongan remote UK/US."),
+ exercises:bi("Work through one of 50 realistic support workbooks or download its 10-sheet .xlsx file.","Kerjakan satu dari 50 workbook support realistis atau unduh file .xlsx berisi 10 sheet."),
  ch:bi("Read the channel for ticket context.","Baca channel untuk konteks tiket."),
  dm:bi("Read the DM for team guidance.","Baca DM untuk arahan tim.")
 };
@@ -361,6 +366,7 @@ function rMain(){const m=$("#main");let h="";
   case S.view=="start":h=startView();break;
   case S.view=="rules":h=rulesView();break;
   case S.view=="queue":h=queueView();break;
+  case S.view=="exercises":h=exerciseView();break;
   case S.view=="ticket":h=ticketView();break;
   case S.view=="slack":h=slackView("cs-team");break;
   case S.view=="hand":h=handView();break;
@@ -471,6 +477,28 @@ function queueView(){
 "1. Customer chooses ONE: (A) cash refund = 100% of the canceled segment's fare, 7–14 business days to the original payment method; (B) travel voucher worth 110%, valid 12 months.\n2. The choice must be in writing; once processed it cannot be changed.\n3. Cash refunds go into the finance batch, cut-off 4:00 PM ET.\n4. Valid segments must NOT be canceled or changed without written consent (see KB-214).")}</pre></div></details>`);
   const nav=`<div class="sheet-nav"><button class="opt" data-sheet-prev ${tab===0?"disabled":""}>← ${bi("Prev","Sebelumnya")}</button><span class="pill">${bi("Sheet","Sheet")} ${tab+1} / ${SHEETS.length} · ${esc(sh.name)}</span><span class="sp" style="flex:1"></span><span class="pill cluepill">${bi("red = clue to edit","merah = petunjuk untuk diedit")}</span><button class="btn" data-sheet-next>${tab>=SHEETS.length-1?bi("Finish ✓","Selesai ✓"):bi("Next file →","File berikutnya →")}</button></div>`;
   return instr+nav+sheetBlock(tab);
+}
+function exerciseView(){
+ const list=window.SUPPORT_EXERCISES||[];
+ if(!list.length)return card("Excel Support Workbooks","<p class=\"mu\">The exercise catalogue is unavailable.</p>");
+ let item=list.find(x=>x.id===S.exerciseId);
+ if(!item){item=list[0];S.exerciseId=item.id}
+ const sheets=item.makeSheets();
+ const tab=Math.min(Math.max(S.exerciseTab||0,0),sheets.length-1);S.exerciseTab=tab;
+ const sh=sheets[tab],editable=sh.editableColumns||[];
+ const select=`<label><b>Workbook</b> <select id="exercise-select" style="width:100%;padding:8px;margin-top:6px">${list.map(x=>`<option value="${x.id}" ${x.id===item.id?"selected":""}>${String(x.number).padStart(2,"0")} · ${esc(x.title)} (${x.market})</option>`).join("")}</select></label>`;
+ const summary=card("50 Practical Customer Support Excel Exercises",
+  `<p class="mu">Each downloadable workbook is a real .xlsx file with 10 worksheets. Exercises use English, fictional records, and US/UK-friendly wording and market examples.</p>${select}<p><b>${String(item.number).padStart(2,"0")}. ${esc(item.title)}</b> · ${esc(item.market)} · ${esc(item.priority)} · ${esc(item.category)}</p><p>${esc(item.issue)}</p><p><b>Customer request:</b> ${esc(item.request)}</p><button class="btn" data-exercise-download>${bi("Download this 10-sheet Excel workbook","Unduh workbook Excel 10-sheet ini")}</button> <span class="mu">Your in-app answers save in this browser.</span>`);
+ const tabs=`<div class="sheet-nav">${sheets.map((sheet,index)=>`<button class="opt" data-exercise-tab="${index}" aria-current="${index===tab?"page":"false"}" style="${index===tab?"border-color:var(--ac);font-weight:700":""}">${esc(sheet.name)}</button>`).join("")}</div>`;
+ const header=`<thead><tr>${sh.headers.map(name=>`<th>${esc(name)}</th>`).join("")}</tr></thead>`;
+ const body=sh.rows.map((row,rowIndex)=>`<tr>${row.map((value,colIndex)=>{
+   const key=item.id+":"+tab+":"+rowIndex+":"+colIndex;
+   const current=Object.prototype.hasOwnProperty.call(S.exerciseEdits,key)?S.exerciseEdits[key]:value;
+   if(editable.indexOf(colIndex)<0)return `<td>${esc(current)}</td>`;
+   return `<td><textarea class="exercise-cell" rows="2" data-exercise-edit="${esc(key)}" aria-label="${esc(sh.headers[colIndex])} row ${rowIndex+2}">${esc(current)}</textarea></td>`;
+  }).join("")}</tr>`).join("");
+ const table=`<div class="sheet-scroll"><table class="sheet-edit">${header}<tbody>${body}</tbody></table></div>`;
+ return summary+card("Worksheet "+(tab+1)+" of 10 · "+esc(sh.name),tabs+table);
 }
 function goldenCard(){return card(bi("7 Golden Rules","7 Golden Rules"),`<ol>${GOLDEN.map(g=>`<li>${esc(p(g))}</li>`).join("")}</ol>`)}
 function replyCheck(id,t){
@@ -680,6 +708,16 @@ document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
   if(x=g("[data-scen-choice]")){const id=x.dataset.id,list=window.SIM_SCENARIOS||[],s=list.find(q=>q.id===id);if(s&&!S.scenDone[id]){const ci=+x.dataset.scenChoice,c=s.choices[ci];S.scenDone[id]={choice:ci,score:c.score};S.scenScore=(S.scenScore||0)+c.score;save();all()}return}
   if(x=g("[data-scen-next]")){const list=window.SIM_SCENARIOS||[];const i=list.findIndex(q=>q.id===S.scen);S.scen=list[(i+1)%list.length].id;save();all();return}
   if(x=g("[data-open-pdf]")){window.open("/instructions.pdf","_blank");return}
+  if(x=g("[data-exercise-tab]")){S.exerciseTab=+x.dataset.exerciseTab;save();rMain();return}
+  if(x=g("[data-exercise-download]")){
+   const item=(window.SUPPORT_EXERCISES||[]).find(q=>q.id===S.exerciseId);
+   if(item){const edits={};Object.keys(S.exerciseEdits||{}).forEach(key=>{const parts=key.split(":");if(parts[0]===item.id)edits[parts.slice(1).join(":")]=S.exerciseEdits[key]});
+    const blob=item.download(edits),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=String(item.number).padStart(2,"0")+"-"+item.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".xlsx";
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   }
+   return
+  }
   if(x=g("[data-sheet-next]")){S.sheetTab=Math.min((S.sheetTab||0)+1,SHEETS.length-1);save();rMain();return}
   if(x=g("[data-sheet-prev]")){S.sheetTab=Math.max((S.sheetTab||0)-1,0);save();rMain();return}
   if(x=g("[data-cell]")){const p2=x.dataset.cell.split(",");S.cell={r:+p2[0],c:+p2[1]};rMain();return}
@@ -696,9 +734,9 @@ document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
  if(x=g("[data-cl-gen]")){genCover();return}
  if(x=g("[data-cl-copy]")){if(navigator.clipboard&&S.clOut){navigator.clipboard.writeText(S.clOut);x.textContent=bi("Tersalin","Copied");setTimeout(()=>x.textContent=bi("Copy","Salin"),1200)}return}
 });
-document.addEventListener("input",e=>{if(e.target.id=="reply"&&S.sel){S.replyText[S.sel]=e.target.value;const k=$("#main .chat-chk");if(k)k.innerHTML=replyCheck(S.sel).html;const pv=$("#reply-preview");if(pv){pv.style.display=e.target.value.trim()?"":"none";const bb=pv.querySelector(".bub");if(bb)bb.textContent=e.target.value}const b=$("#send");if(b)b.disabled=!canSend(TICKETS.find(t=>t.id===S.sel));save()}if(e.target.id=="note"){S.note=e.target.value;save()}if(e.target.classList&&e.target.classList.contains("iv-ans")){S.interview[e.target.dataset.i]=e.target.value;save()}});
+document.addEventListener("input",e=>{if(e.target.id=="reply"&&S.sel){S.replyText[S.sel]=e.target.value;const k=$("#main .chat-chk");if(k)k.innerHTML=replyCheck(S.sel).html;const pv=$("#reply-preview");if(pv){pv.style.display=e.target.value.trim()?"":"none";const bb=pv.querySelector(".bub");if(bb)bb.textContent=e.target.value}const b=$("#send");if(b)b.disabled=!canSend(TICKETS.find(t=>t.id===S.sel));save()}if(e.target.id=="note"){S.note=e.target.value;save()}if(e.target.classList&&e.target.classList.contains("iv-ans")){S.interview[e.target.dataset.i]=e.target.value;save()}if(e.target.dataset&&e.target.dataset.exerciseEdit){S.exerciseEdits[e.target.dataset.exerciseEdit]=e.target.value;save()}});
 document.addEventListener("input",e=>{if(e.target.classList&&e.target.classList.contains("scell"))autosize(e.target)});
-document.addEventListener("change",e=>{if(e.target.id=="ticket-select"){S.sel=e.target.value;S.view="ticket";if(!S.taken[S.sel])S.taken[S.sel]=1;save();all()}else if(e.target.classList&&e.target.classList.contains("scell")){const k=e.target.dataset.sheet+":"+e.target.dataset.row+":"+e.target.dataset.col;if(!S.sheetEdits)S.sheetEdits={};S.sheetEdits[k]=e.target.value;save()}});
+document.addEventListener("change",e=>{if(e.target.id=="ticket-select"){S.sel=e.target.value;S.view="ticket";if(!S.taken[S.sel])S.taken[S.sel]=1;save();all()}else if(e.target.id=="exercise-select"){S.exerciseId=e.target.value;S.exerciseTab=0;save();rMain()}else if(e.target.classList&&e.target.classList.contains("scell")){const k=e.target.dataset.sheet+":"+e.target.dataset.row+":"+e.target.dataset.col;if(!S.sheetEdits)S.sheetEdits={};S.sheetEdits[k]=e.target.value;save()}});
 document.addEventListener("dblclick",e=>{const row=e.target.closest("[data-row]");if(row&&S.view=="queue"){const t=TICKETS[+row.dataset.row];if(t){S.sel=t.id;S.view="ticket";if(!S.taken[S.sel])S.taken[S.sel]=1;save();all()}}});
 document.addEventListener("keydown",e=>{if(e.target.id=="slack-msg"&&e.key=="Enter"){e.preventDefault();const ch=e.target.dataset.ch;slackSend(ch)}});
 function templateFor(t){const first=t.req.split(" ")[0];const th=S.thread[t.id]||[];const ongoing=th.some(m=>m.d=="out");

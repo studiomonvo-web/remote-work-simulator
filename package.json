@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node -e \"process.exit(0)\"",
-    "validate": "node scripts/validate-scenarios.js",
+    "validate": "node scripts/validate-scenarios.js && node scripts/validate-support-exercises.js",
     "deploy": "wrangler deploy"
   }
 }
