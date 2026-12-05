@@ -305,6 +305,7 @@ const MENU=[
  {g:bi("START HERE","MULAI DI SINI"),items:[["start",bi("Start Here","Mulai di sini"),1],["rules",bi("Rules & Scoring","Aturan & skor"),0]]},
  {g:bi("CORE WORK","PEKERJAAN INTI"),items:[["queue",bi("Ticket Queue","Antrean Tiket"),1],["ticket",bi("Ticket View","Detail Tiket"),1],["slack",bi("Slack","Slack"),1],["hand",bi("Handoff Note","Catatan Serah Terima"),0]]},
  {g:bi("TOOLBOX","PERKAKAS"),items:[["kb",bi("Knowledge Base","Basis Pengetahuan"),1],["tpl",bi("Customer Reply Templates","Template Balasan Pelanggan"),0],["slacktpl",bi("Slack & DM Templates","Template Slack & DM"),0],["glossary",bi("Glossary","Glosarium"),0],["escal",bi("Escalation Checklist","Checklist Eskalasi"),0],["polite",bi("Polite Phrases","Frasa Sopan"),0]]},
+ {g:bi("LEARN MORE","PELAJARI LAGI"),items:[["timezones",bi("Time Zones","Zona Waktu"),0],["salary",bi("Salary & Payment","Gaji & Pembayaran"),0],["tools",bi("Remote Tools","Perkakas Remote"),0],["mistakes",bi("Common Mistakes","Kesalahan Umum"),0],["supeng",bi("Support English","English Support"),0],["checklist",bi("Daily Checklist","Checklist Harian"),0],["wellbeing",bi("Focus & Wellbeing","Fokus & Kesehatan"),0],["levelup",bi("Level Up","Naik Level"),0],["email",bi("Email & Messages","Email & Pesan"),0],["etiquette",bi("Remote Etiquette","Etika Remote"),0],["security",bi("Security & Passwords","Keamanan & Sandi"),0],["timemanage",bi("Time Management","Manajemen Waktu"),0],["meetings",bi("Meetings & Standups","Rapat & Standup"),0],["feedback",bi("Feedback Skills","Skill Masukan"),0],["customer",bi("Customer Psychology","Psikologi Pelanggan"),0],["homeoffice",bi("Home Office Setup","Kantor Rumah"),0]]},
  {g:bi("PRACTICE & CAREER","LATIHAN & KARIER"),items:[["scenarios",bi("Scenario Library","Perpustakaan Skenario"),0],["board",bi("Class Board","Papan Kelas"),0],["report",bi("My Report Card","Rapor Saya"),0],["how",bi("How Remote Work Works","Cara Kerja Remote"),0],["cover",bi("Cover Letter Maker","Pembuat Cover Letter"),0],["interview",bi("Interview Practice","Latihan Wawancara"),0],["jobs",bi("Live Jobs (UK/US Remote)","Lowongan Live (Remote UK/US)"),0]]},
  {g:bi("CHANNELS","CHANNEL"),items:CHANNELS.map(c=>["ch:"+c.id,bi(c.name,c.name),0])},
  {g:bi("DMS","DM"),items:[["dm:sarah",bi("Sarah Mitchell (Team Lead)","Sarah Mitchell (Team Lead)"),0],["dm:daniel",bi("Daniel Brooks (Finance)","Daniel Brooks (Finance)"),0],["dm:priya",bi("Priya Nair (Engineering)","Priya Nair (Engineering)"),0],["dm:emily",bi("Emily Carter (QA/KB)","Emily Carter (QA/KB)"),0],["dm:tom",bi("Tom Hargreaves (Head, P1)","Tom Hargreaves (Head, P1)"),0],["dm:coach",bi("Coach","Coach"),0]]}
@@ -322,11 +323,11 @@ const sft=()=>String(Math.floor(S.sim/60)).padStart(2,"0")+":"+String(S.sim%60).
 const wfOf=id=>S.wf[id]||(S.wf[id]={slack:0,kb:0,diag:0,choice:null,sent:0});
 
 /* ===== Render ===== */
-function rTop(){$("#top").innerHTML=`<b>Skyline Travel Co.</b><span>| ${bi("Support (remote)","Support (remote)")} · ET · USD</span><span class="sp"></span><button data-l="en" class="${lang=="en"?"on":""}">EN</button><button data-l="id" class="${lang=="id"?"on":""}">ID</button><span id="clk">${sft()}</span><span class="pill" title="build">v108</span>`;document.documentElement.lang=lang}
+function rTop(){$("#top").innerHTML=`<b>Skyline Travel Co.</b><span>| ${bi("Support (remote)","Support (remote)")} · ET · USD</span><span class="sp"></span><button data-l="en" class="${lang=="en"?"on":""}">EN</button><button data-l="id" class="${lang=="id"?"on":""}">ID</button><span id="clk">${sft()}</span><span class="pill" title="build">v110</span>`;document.documentElement.lang=lang}
 function rSide(){let h="";MENU.forEach(gr=>{h+=`<div class="h">${p(gr.g)}</div>`;gr.items.forEach(([id,label,star])=>{const k=kindOf(id);h+=`<a data-v="${esc(id)}" class="${S.view===id?"on":""}"><span>${star?'<span class="star">★</span> ':''}${p(label)}</span><span class="kbadge ${k}">${k=="practice"?bi("P","L"):bi("T","T")}</span></a>`})});$("#side").innerHTML=h}
 function card(title,body){return `<div class="cd"><h3>${title}</h3>${body}</div>`}
 function autosize(el){if(!el)return;el.style.height="auto";el.style.height=(el.scrollHeight)+"px"}
-const TPLViews=["start","rules","kb","tpl","slacktpl","glossary","escal","polite","how","cover","jobs"];
+const TPLViews=["start","rules","kb","tpl","slacktpl","glossary","escal","polite","how","cover","jobs","timezones","salary","tools","mistakes","supeng","checklist","wellbeing","levelup","email","etiquette","security","timemanage","meetings","feedback","customer","homeoffice"];
 function kindOf(id){if(id.indexOf("ch:")===0||id.indexOf("dm:")===0)return "practice";return TPLViews.indexOf(id)>=0?"template":"practice"}
 function kindLabel(id){return kindOf(id)=="practice"?bi("PRACTICE","LATIHAN"):bi("TEMPLATE","TEMPLATE")}
 const VG={
@@ -349,6 +350,22 @@ const VG={
  cover:bi("Fill the fields, Generate the cover letter, then Copy.","Isi kolom, Buat cover letter, lalu Salin."),
  interview:bi("Answer in English, use an answer template, then edit.","Jawab dalam English, pakai template jawaban, lalu edit."),
  jobs:bi("Open a source link for live UK/US remote roles.","Buka tautan sumber untuk lowongan remote UK/US."),
+ timezones:bi("Convert ET to WIB before you promise a deadline.","Konversi ET ke WIB sebelum janji tenggat."),
+ salary:bi("Know your pay range and payment options before you sign.","Kenali kisaran gaji dan cara bayar sebelum tanda tangan."),
+ tools:bi("Know what each tool is for before your first shift.","Tahu fungsi tiap perkakas sebelum shift pertama."),
+ mistakes:bi("Read the common mistakes once, then avoid them.","Baca kesalahan umumnya sekali, lalu hindari."),
+ supeng:bi("Copy a natural English sentence into your reply.","Salin kalimat English yang natural ke balasanmu."),
+ checklist:bi("Run the checklist at the start, per ticket, and at the end.","Jalankan checklist di awal, tiap tiket, dan di akhir."),
+ wellbeing:bi("Protect your focus and health — remote is a marathon.","Jaga fokus dan kesehatan — remote itu maraton."),
+ levelup:bi("Pick the next skill to build this quarter.","Pilih keahlian berikutnya untuk kuartal ini."),
+ email:bi("Structure every email: greeting, facts, next step.","Susun tiap email: sapaan, fakta, langkah berikutnya."),
+ etiquette:bi("Follow the do's and don'ts of remote communication.","Ikuti aturan komunikasi remote."),
+ security:bi("Check the security list before your first login.","Cek daftar keamanan sebelum login pertama."),
+ timemanage:bi("Plan your day, then protect the blocks.","Rencanakan harimu, lalu jaga blok waktunya."),
+ meetings:bi("Join prepared; leave with written action items.","Datang siap; pulang dengan action item tertulis."),
+ feedback:bi("Feedback is data — receive it well, give it kindly.","Masukan itu data — terima dengan baik, beri dengan sopan."),
+ customer:bi("Read what the customer feels, not just what they type.","Baca perasaan pelanggan, bukan hanya tulisannya."),
+ homeoffice:bi("Set up a space that keeps you productive.","Siapkan ruang yang membuatmu produktif."),
  ch:bi("Read the channel for ticket context.","Baca channel untuk konteks tiket."),
  dm:bi("Read the DM for team guidance.","Baca DM untuk arahan tim.")
 };
@@ -374,6 +391,22 @@ function rMain(){const m=$("#main");let h="";
   case S.view=="cover":h=coverView();break;
   case S.view=="interview":h=interviewView();break;
   case S.view=="jobs":h=jobsView();break;
+  case S.view=="timezones":h=tzView();break;
+  case S.view=="salary":h=salaryView();break;
+  case S.view=="tools":h=toolsView();break;
+  case S.view=="mistakes":h=mistakesView();break;
+  case S.view=="supeng":h=supengView();break;
+  case S.view=="checklist":h=checklistView();break;
+  case S.view=="wellbeing":h=wellbeingView();break;
+  case S.view=="levelup":h=levelupView();break;
+  case S.view=="email":h=emailView();break;
+  case S.view=="etiquette":h=etiquetteView();break;
+  case S.view=="security":h=securityView();break;
+  case S.view=="timemanage":h=timemanageView();break;
+  case S.view=="meetings":h=meetingsView();break;
+  case S.view=="feedback":h=feedbackView();break;
+  case S.view=="customer":h=customerView();break;
+  case S.view=="homeoffice":h=homeofficeView();break;
   case S.view.startsWith("ch:"):h=slackView(S.view.slice(3));break;
   case S.view.startsWith("dm:"):h=dmView(S.view.slice(3));break;
   default:h=startView();
@@ -562,6 +595,121 @@ function howView(){
   [bi("How you are judged","Cara dinilai"),bi("By results and reliability, not hours online.","Dari hasil dan konsistensi, bukan lama online.")]
  ];
  return card(bi("How Remote Work Works","Cara Kerja Remote"),items.map(i=>`<details><summary>${p(i[0])}</summary><p>${p(i[1])}</p></details>`).join(""));
+}
+/* ===== Learn More views ===== */
+const dlist=items=>items.map(i=>`<details><summary>${p(i[0])}</summary><p>${p(i[1])}</p></details>`).join("");
+function tzView(){
+ const rows=[
+  ["9:00 AM ET",bi("9:00 PM WIB (winter) · 10:00 PM WIB (summer)","9:00 PM WIB (musim dingin) · 10:00 PM WIB (musim panas)")],
+  ["12:00 PM ET",bi("12:00 AM WIB (winter) · 1:00 AM WIB (summer)","12:00 AM WIB (musim dingin) · 1:00 AM WIB (musim panas)")],
+  ["4:00 PM ET",bi("5:00 AM WIB next day (winter) · 6:00 AM WIB next day (summer)","5:00 AM WIB besok (musim dingin) · 6:00 AM WIB besok (musim panas)")],
+  ["5:00 PM ET",bi("6:00 AM WIB next day (winter) · 7:00 AM WIB next day (summer)","6:00 AM WIB besok (musim dingin) · 7:00 AM WIB besok (musim panas)")]
+ ];
+ return card(bi("Time Zones — ET vs WIB","Zona Waktu — ET vs WIB"),`<p class="mu">${bi("The work world runs on Eastern Time (ET). Indonesia (WIB) is 12 hours ahead in US winter (EST) and 11 hours ahead in US summer (DST).","Dunia kerja memakai Eastern Time (ET). Indonesia (WIB) lebih cepat 12 jam saat musim dingin AS (EST) dan 11 jam saat musim panas AS (DST).")}</p><div class="tw"><table><tr><th>ET</th><th>WIB</th></tr>${rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${p(r[1])}</td></tr>`).join("")}</table></div><ul style="margin-top:10px"><li>${bi("The 4:00 PM ET finance cut-off is 5:00–6:00 AM WIB the next day — submit refunds before you sleep.","Cut-off finance 4:00 PM ET = 5:00–6:00 AM WIB keesokan hari — kirim refund sebelum tidur.")}</li><li>${bi("Always write the time zone in a deadline: “by 4:00 PM ET”.","Selalu tulis zona waktu di tenggat: “by 4:00 PM ET”.")}</li></ul>`)
+}
+function salaryView(){
+ return card(bi("Salary & Payment","Gaji & Pembayaran"),dlist([
+  [bi("Typical pay ranges","Kisaran gaji umum"),bi("Remote customer support for UK/US companies: roughly USD 600–1,500/month full-time for junior agents, more for enterprise or technical support. Hourly rates run about USD 4–10/hour from Indonesia, USD 15–30/hour if hired as a US/UK-based agent.","Support remote untuk perusahaan UK/US: sekitar USD 600–1.500/bulan penuh untuk agen junior, lebih tinggi untuk enterprise/support teknis. Per jam sekitar USD 4–10 dari Indonesia, USD 15–30 kalau diangkat sebagai agen US/UK.")],
+  [bi("Payment methods","Cara pembayaran"),bi("Common: Wise, Payoneer, direct bank transfer, or payroll platforms (Deel, Remote). Agree on the currency and who pays the transfer fees before you start.","Umumnya: Wise, Payoneer, transfer bank, atau platform payroll (Deel, Remote). Sepakati mata uang dan siapa menanggung biaya transfer sebelum mulai.")],
+  [bi("Contractor vs employee","Kontraktor vs karyawan"),bi("Most Indonesian remote workers start as contractors: you invoice monthly, handle your own tax, and get no benefits. Employees get contracts, benefits, and tax handled by the company — common only with local entities.","Mayoritas remote worker Indonesia mulai sebagai kontraktor: kirim invoice bulanan, urus pajak sendiri, tanpa benefit. Karyawan dapat kontrak, benefit, dan pajak diurus perusahaan — umumnya hanya lewat entitas lokal.")],
+  [bi("Scam red flags","Tanda penipuan"),bi("Asked to pay for training or equipment; salary far above market for no experience; interview only via chat; a personal bank account used to “forward funds”; no contract; pressure to decide today. Real companies never ask money from you.","Diminta bayar pelatihan/alat; gaji jauh di atas pasar tanpa pengalaman; wawancara hanya via chat; diminta pakai rekening pribadi untuk “meneruskan dana”; tidak ada kontrak; dipaksa memutuskan hari itu. Perusahaan asli tidak pernah minta uang dari Anda.")],
+  [bi("Negotiate politely","Bernegosiasi dengan sopan"),bi("“Thank you for the offer. Based on my experience with [skill], could we look at [number]? I'm flexible on the start date.” Ask for a salary review after the 3-month trial.","“Thank you for the offer. Berdasarkan pengalaman saya di [skill], apakah bisa kita lihat [angka]? Saya fleksibel soal tanggal mulai.” Minta review gaji setelah masa percobaan 3 bulan.")]
+ ]))
+}
+function toolsView(){
+ const rows=[
+  [bi("Ticketing tool (Zendesk, Intercom)","Perkakas tiket (Zendesk, Intercom)"),bi("Where customer requests live. Every request is a ticket with priority, SLA, status, and history.","Tempat permintaan pelanggan. Setiap permintaan jadi tiket dengan prioritas, SLA, status, dan riwayat.")],
+  [bi("Team chat (Slack, MS Teams)","Chat tim (Slack, MS Teams)"),bi("Real-time coordination. Keep work decisions in public channels; use DMs for personal or sensitive topics.","Koordinasi cepat. Keputusan kerja di channel publik; DM untuk hal pribadi atau sensitif.")],
+  [bi("Knowledge base (KB, Notion, Confluence)","Basis pengetahuan (KB, Notion, Confluence)"),bi("The official answers. Always search it before asking a human; cite the KB ID in your notes.","Jawaban resmi. Selalu cari di sini sebelum bertanya; sebut KB ID di catatanmu.")],
+  [bi("Password manager (1Password, Bitwarden)","Pengelola kata sandi (1Password, Bitwarden)"),bi("Stores all logins securely. You only remember one master password — never reuse passwords across tools.","Menyimpan semua login dengan aman. Anda cukup ingat satu sandi utama — jangan pakai sandi yang sama di banyak alat.")],
+  [bi("Video calls (Zoom, Meet)","Rapat video (Zoom, Meet)"),bi("For standups and interviews. Join on time, mute when not speaking, camera optional.","Untuk standup dan wawancara. Datang tepat waktu, mute saat tidak bicara, kamera opsional.")],
+  [bi("Docs & sheets (Google Workspace)","Dokumen & spreadsheet (Google Workspace)"),bi("Shared tracking sheets, reports, and templates. Check the sharing settings before you send a link.","Sheet pemantauan bersama, laporan, dan template. Cek setting sharing sebelum kirim tautan.")]
+ ];
+ return card(bi("Remote Tools","Perkakas Remote"),`<div class="tw"><table><tr><th>${bi("Tool","Perkakas")}</th><th>${bi("What it's for","Fungsinya")}</th></tr>${rows.map(r=>`<tr><td><b>${p(r[0])}</b></td><td>${p(r[1])}</td></tr>`).join("")}</table></div>`)
+}
+function mistakesView(){
+ return card(bi("Common Mistakes","Kesalahan Umum"),dlist([
+  [bi("1. Replying before reading Slack + KB","1. Membalas sebelum baca Slack + KB"),bi("Fix: read the channel for context, search the KB, then reply. Numbers only from the KB.","Perbaikan: baca channel untuk konteks, cari KB, baru balas. Angka hanya dari KB.")],
+  [bi("2. Reply without name or next step","2. Balasan tanpa nama atau langkah berikutnya"),bi("Fix: use the Rule 6 checklist — name, what you checked, facts, options, next step + deadline.","Perbaikan: pakai checklist Rule 6 — nama, yang dicek, fakta, opsi, langkah + tenggat.")],
+  [bi("3. Inventing numbers or policies","3. Mengarang angka atau kebijakan"),bi("Fix: never guess. Say “let me confirm and get back to you by [time ET]”, then check the KB or ask the owner.","Perbaikan: jangan menebak. Bilang “let me confirm and get back to you by [time ET]”, lalu cek KB atau tanya pemiliknya.")],
+  [bi("4. Acting without written consent","4. Bertindak tanpa izin tertulis"),bi("Fix: present the options and wait for the customer's written choice before canceling or refunding anything.","Perbaikan: sampaikan opsi dan tunggu pilihan tertulis pelanggan sebelum membatalkan atau refund apa pun.")],
+  [bi("5. Changing priority alone","5. Mengubah prioritas sendiri"),bi("Fix: never. Ask the team lead with the Ask Sarah template.","Perbaikan: jangan pernah. Tanya team lead pakai template Ask Sarah.")],
+  [bi("6. Long, unclear replies","6. Balasan panjang dan tidak jelas"),bi("Fix: short sentences, one topic, one clear next step. Cut anything the customer doesn't need.","Perbaikan: kalimat pendek, satu topik, satu langkah jelas. Buang yang tidak perlu.")],
+  [bi("7. Working in DMs or private","7. Bekerja di DM atau privat"),bi("Fix: keep work in public channels with internal notes so the team has context.","Perbaikan: kerja di channel publik dengan internal note agar tim punya konteks.")],
+  [bi("8. Going silent when blocked","8. Diam saat terhambat"),bi("Fix: post the blocker early — what happened, what you tried, what you need, by when.","Perbaikan: laporkan blocker lebih awal — apa yang terjadi, yang sudah dicoba, yang dibutuhkan, sampai kapan.")]
+ ]))
+}
+function supengView(){
+ const rows=[
+  [bi("Greeting","Sapaan"),"Hi [Name], thanks for reaching out about [topic].",bi("Halo [Nama], terima kasih sudah menghubungi soal [topik].")],
+  [bi("Confirming what you checked","Konfirmasi yang dicek"),"I've checked booking [REF] and here's what I found.",bi("Saya sudah cek booking [REF] dan ini hasilnya.")],
+  [bi("Stating facts","Menyebut fakta"),"Your outbound flight was canceled by the airline; your return flight is still active.",bi("Penerbangan pergi Anda dibatalkan maskapai; penerbangan pulang masih aktif.")],
+  [bi("Giving options","Memberi opsi"),"You can choose a cash refund or a 110% travel voucher.",bi("Anda bisa pilih refund tunai atau voucher 110%.")],
+  [bi("Asking for info","Minta info"),"Could you send me the transaction ID so I can check further?",bi("Bisa kirim transaction ID agar saya cek lebih lanjut?")],
+  [bi("Setting a deadline","Menetapkan tenggat"),"Please reply with your choice by 4:00 PM ET today.",bi("Tolong balas pilihan Anda sebelum 4:00 PM ET hari ini.")],
+  [bi("Handling anger","Menangani kemarahan"),"I understand this is frustrating. I'm taking care of it now.",bi("Saya paham ini menjengkelkan. Saya tangani sekarang.")],
+  [bi("Buying time (honest)","Menunda (jujur)"),"Let me confirm the exact policy and get back to you within the hour.",bi("Saya konfirmasi kebijakannya dan kabari Anda dalam satu jam.")],
+  [bi("Following up","Tindak lanjut"),"Just checking in — do you have any updates on your side?",bi("Menindaklanjuti — ada update dari sisi Anda?")],
+  [bi("Closing","Penutup"),"This is now resolved. If anything else comes up, just reply here.",bi("Ini sudah selesai. Kalau ada lagi, balas di sini.")],
+  [bi("Sign-off","Salam penutup"),"Kind regards,\n[Your name]",bi("Salam,\n[Nama Anda]")]
+ ];
+ return card(bi("Support English — Phrase Bank","English Support — Bank Frasa"),`<p class="mu">${bi("Copy the English sentence, keep the Artinya as your meaning check.","Salin kalimat English, pakai Artinya sebagai cek makna.")}</p><div class="tw"><table><tr><th>${bi("Use","Guna")}</th><th>English</th><th>Artinya</th></tr>${rows.map(r=>`<tr><td><b>${p(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(p(r[2]))}</td></tr>`).join("")}</table></div>`)
+}
+function checklistView(){
+ const lst=(title,items)=>card(title,`<ul style="margin:6px 0 0;padding-left:18px">${items.map(i=>`<li style="margin:5px 0">${p(i)}</li>`).join("")}</ul>`);
+ return lst(bi("Shift start","Mulai shift"),[bi("Check #announcements and #cs-team for updates.","Cek #announcements dan #cs-team untuk update."),bi("Open the ticket queue; triage P1 first.","Buka antrean tiket; triase P1 dulu."),bi("Read the handoff note from the previous shift.","Baca catatan serah terima shift sebelumnya."),bi("Write your top 3 priorities for today.","Tulis 3 prioritas utama hari ini.")])+
+ lst(bi("For every ticket","Untuk setiap tiket"),[bi("Take the ticket before working.","Ambil tiket sebelum dikerjakan."),bi("Read Slack context, then search the KB.","Baca konteks Slack, lalu cari KB."),bi("Reply with all 5 Rule 6 elements.","Balas dengan 5 elemen Rule 6."),bi("Write an internal note with the KB ID.","Tulis internal note dengan KB ID."),bi("Set the correct status — never skip a step.","Set status yang benar — jangan loncat.")])+
+ lst(bi("Shift end","Akhir shift"),[bi("Fill the handoff note before 5:00 PM ET.","Isi catatan serah terima sebelum 5:00 PM ET."),bi("Update the team channel on anything that affects others.","Update channel tim untuk yang mempengaruhi orang lain."),bi("List open items with owner + deadline.","Daftar item terbuka dengan pemilik + tenggat."),bi("Note the first task for tomorrow.","Catat tugas pertama untuk besok.")])
+}
+function wellbeingView(){
+ return card(bi("Focus & Wellbeing","Fokus & Kesehatan"),dlist([
+  [bi("Breaks","Istirahat"),bi("Work 50 minutes, break 10. Lunch away from the screen. Eyes off the screen every 20 minutes for 20 seconds.","Kerja 50 menit, istirahat 10. Makan siang menjauh dari layar. Mata lepas dari layar tiap 20 menit selama 20 detik.")],
+  [bi("Night-shift sleep","Tidur shift malam"),bi("Keep a fixed sleep schedule even on off days. Blackout curtains, phone on silent, no caffeine 6 hours before sleep.","Pertahankan jadwal tidur tetap walau libur. Gorden gelap, ponsel silent, tanpa kafein 6 jam sebelum tidur.")],
+  [bi("Workspace","Ruang kerja"),bi("A dedicated spot, a chair with back support, a headset with a mic, water within reach. Separate work from rest.","Satu tempat khusus, kursi dengan sandaran punggung, headset dengan mic, air dalam jangkauan. Pisahkan kerja dari istirahat.")],
+  [bi("Boundaries","Batas kerja"),bi("Turn off work notifications after your shift. Say your working hours and honor them — others will too.","Matikan notifikasi kerja setelah shift. Sebutkan jam kerjamu dan patuhi — orang lain juga akan.")],
+  [bi("Burnout signs","Tanda burnout"),bi("Dreading opening the laptop, mistakes rising, broken sleep. Talk to your lead early, take your leave, adjust the load.","Takut membuka laptop, kesalahan meningkat, tidur rusak. Bicara ke lead lebih awal, ambil cuti, kurangi beban.")]
+ ]))
+}
+function levelupView(){
+ const rows=[
+  [bi("Junior Support Agent","Agen Support Junior"),bi("Follows the KB, handles P3/P4 with help. Build: written English, tool basics.","Ikuti KB, tangani P3/P4 dengan bantuan. Bangun: English tulis, dasar perkakas.")],
+  [bi("Support Agent","Agen Support"),bi("Owns P2 tickets end to end. Build: root-cause thinking, escalation with data.","Memiliki tiket P2 dari awal ke akhir. Bangun: berpikir akar masalah, eskalasi dengan data.")],
+  [bi("Senior Support","Senior Support"),bi("Handles P1 escalations, writes KB articles, reviews replies. Build: documentation, coaching peers.","Tangani eskalasi P1, tulis artikel KB, review balasan. Bangun: dokumentasi, membimbing rekan.")],
+  [bi("Team Lead","Team Lead"),bi("Coaches agents, reviews quality, schedules shifts. Build: feedback skills, reporting, hiring.","Membimbing agen, review kualitas, atur jadwal. Bangun: skill masukan, laporan, rekrutmen.")],
+  [bi("Beyond","Lebih jauh"),bi("Support Ops Manager, QA, Product Support Engineer, or Customer Success — the skills transfer.","Support Ops Manager, QA, Product Support Engineer, atau Customer Success — skillnya bisa dipindah.")]
+ ];
+ return card(bi("Level Up","Naik Level"),`<p class="mu">${bi("How to move up: volunteer for KB articles, shadow a senior, ask for feedback monthly, and track wins you can show in reviews.","Cara naik: sukarela menulis KB, ikuti senior, minta masukan tiap bulan, dan catat pencapaian untuk review.")}</p><div class="tw"><table><tr><th>${bi("Level","Level")}</th><th>${bi("What changes + skills to build","Yang berubah + skill yang dibangun")}</th></tr>${rows.map(r=>`<tr><td><b>${p(r[0])}</b></td><td>${p(r[1])}</td></tr>`).join("")}</table></div>`)
+}
+function emailView(){
+ return card(bi("Email & Messages","Email & Pesan"),`<p class="mu">${bi("Structure every email or long message in this order:","Susun setiap email atau pesan panjang dengan urutan ini:")}</p><ol style="margin:6px 0 0;padding-left:18px"><li>${bi("Greeting with the person's name","Sapaan dengan nama orangnya")}</li><li>${bi("One line of thanks or context","Satu baris terima kasih atau konteks")}</li><li>${bi("Facts — what you checked and found","Fakta — yang dicek dan hasilnya")}</li><li>${bi("The answer or the options","Jawaban atau opsinya")}</li><li>${bi("One clear next step + deadline","Satu langkah jelas + tenggat")}</li><li>${bi("Sign-off with your name","Salam penutup dengan nama")}</li></ol><p style="margin-top:10px"><b>${bi("Do","Lakukan")}</b></p><ul style="margin:0;padding-left:18px"><li>${bi("Short sentences, one topic per email, bullet lists for options.","Kalimat pendek, satu topik per email, bullet untuk opsi.")}</li><li>${bi("Cite the KB ID and numbers from the KB.","Sebut KB ID dan angka dari KB.")}</li><li>${bi("Proofread once before sending.","Baca sekali sebelum kirim.")}</li></ul><p style="margin-top:10px"><b>${bi("Don't","Jangan")}</b></p><ul style="margin:0;padding-left:18px"><li>${bi("ALL CAPS, sarcasm, blaming other teams.","HURUF BESAR semua, sarkasme, menyalahkan tim lain.")}</li><li>${bi("Internal jargon the customer doesn't know.","Istilah internal yang tidak pelanggan kenal.")}</li><li>${bi("Hiding a question inside a long paragraph.","Menyembunyikan pertanyaan di dalam paragraf panjang.")}</li></ul>`)
+}
+function etiquetteView(){
+ return card(bi("Remote Etiquette","Etika Remote"),`<p><b>${bi("Do","Lakukan")}</b></p><ul style="margin:0 0 10px;padding-left:18px"><li>${bi("Reply to mentions within the hour, even if just “will look by [time ET]”.","Balas mention dalam satu jam, walau hanya “will look by [time ET]”.")}</li><li>${bi("Default to public channels; over-communicate status.","Default ke channel publik; berlebihanlah mengomunikasikan status.")}</li><li>${bi("Write dates and times with the time zone.","Tulis tanggal dan jam dengan zona waktunya.")}</li><li>${bi("Reread your message before sending — tone is easy to misread.","Baca ulang pesanmu sebelum kirim — nada mudah salah dibaca.")}</li></ul><p><b>${bi("Don't","Jangan")}</b></p><ul style="margin:0;padding-left:18px"><li>${bi("Make work decisions in DMs.","Buat keputusan kerja di DM.")}</li><li>${bi("@channel unless it is truly urgent.","@channel kecuali benar-benar darurat.")}</li><li>${bi("Send pings outside someone's working hours.","Kirim ping di luar jam kerja seseorang.")}</li><li>${bi("Expect instant replies — remote is async-first.","Harap balasan seketika — remote itu async dulu.")}</li><li>${bi("Leave a thread unanswered; close it with the outcome.","Tinggalkan thread tanpa jawaban; tutup dengan hasilnya.")}</li></ul>`)
+}
+function securityView(){
+ return card(bi("Security & Passwords","Keamanan & Kata Sandi"),`<ul style="margin:6px 0 0;padding-left:18px"><li style="margin:5px 0">${bi("Use a unique password per tool, stored in a password manager.","Pakai kata sandi unik per alat, disimpan di password manager.")}</li><li style="margin:5px 0">${bi("Turn on two-factor authentication (2FA) everywhere.","Aktifkan two-factor authentication (2FA) di mana saja.")}</li><li style="margin:5px 0">${bi("Never share logins in chat — use the team vault.","Jangan bagikan login di chat — pakai vault tim.")}</li><li style="margin:5px 0">${bi("Lock your screen when you step away.","Kunci layar saat meninggalkan meja.")}</li><li style="margin:5px 0">${bi("Check the sender address before clicking links — phishing often looks exactly like internal mail.","Cek alamat pengirim sebelum klik tautan — phishing sering persis seperti email internal.")}</li><li style="margin:5px 0">${bi("Report anything suspicious to the lead immediately, before you click anything.","Laporkan yang mencurigakan ke lead segera, sebelum mengklik apa pun.")}</li><li style="margin:5px 0">${bi("No customer data on personal devices or private chats.","Tanpa data pelanggan di perangkat pribadi atau chat pribadi.")}</li><li style="margin:5px 0">${bi("Use a VPN on public Wi-Fi; keep your OS and browser updated.","Pakai VPN di Wi-Fi publik; selalu perbarui OS dan browser.")}</li></ul>`)
+}
+function timemanageView(){
+ return card(bi("Time Management","Manajemen Waktu"),`<p class="mu">${bi("Remote work gives freedom and steals focus. Manage both:","Kerja remote memberi kebebasan dan mencuri fokus. Kelola keduanya:")}</p><ul style="margin:6px 0 0;padding-left:18px"><li style="margin:5px 0"><b>${bi("Triage first (15 min)","Triase dulu (15 menit)")}</b> — ${bi("scan the queue and chat, pick the top 3, start with P1.","scan antrean dan chat, pilih 3 teratas, mulai dari P1.")}</li><li style="margin:5px 0"><b>${bi("Timebox","Batas waktu")}</b> — ${bi("work 25/5 (Pomodoro) or 50/10. One ticket per block.","kerjakan 25/5 (Pomodoro) atau 50/10. Satu tiket per blok.")}</li><li style="margin:5px 0"><b>${bi("Batch similar work","Kelompokkan pekerjaan serupa")}</b> — ${bi("answer similar tickets together, not one by one.","jawab tiket serupa bersamaan, bukan satu per satu.")}</li><li style="margin:5px 0"><b>${bi("Protect one deep-work block","Jaga satu blok kerja fokus")}</b> — ${bi("calendar-block 1–2 hours, chat on silent.","blokir kalender 1–2 jam, chat silent.")}</li><li style="margin:5px 0"><b>${bi("One task list","Satu daftar tugas")}</b> — ${bi("keep everything in one place (tool or notebook), review it mid-day.","simpan semua di satu tempat (alat atau buku), review tengah hari.")}</li><li style="margin:5px 0"><b>${bi("Renegotiate early","Negosiasi ulang lebih awal")}</b> — ${bi("if a deadline is at risk, say so as soon as you see it, not after.","kalau tenggat berisiko, sampaikan begitu terlihat, bukan setelahnya.")}</li><li style="margin:5px 0"><b>${bi("End-of-day review (10 min)","Review akhir hari (10 menit)")}</b> — ${bi("what shipped, what moved, what's first tomorrow.","apa yang selesai, apa yang maju, apa yang pertama besok.")}</li></ul>`)
+}
+function meetingsView(){
+ return card(bi("Meetings & Standups","Rapat & Standup"),`<p class="mu">${bi("Standup is 3 lines, spoken or written:","Standup 3 baris, lisan atau tulis:")}</p><ol style="margin:6px 0 10px;padding-left:18px"><li>${bi("Yesterday — what I finished.","Kemarin — apa yang saya selesaikan.")}</li><li>${bi("Today — what I will do.","Hari ini — apa yang akan saya kerjakan.")}</li><li>${bi("Blockers — what I need, from whom, by when.","Hambatan — apa yang dibutuhkan, dari siapa, sampai kapan.")}</li></ol><ul style="margin:0;padding-left:18px"><li style="margin:5px 0">${bi("Join 1 minute early; test audio before the first call.","Datang 1 menit lebih awal; tes audio sebelum panggilan pertama.")}</li><li style="margin:5px 0">${bi("Mute when not speaking; camera optional.","Mute saat tidak bicara; kamera opsional.")}</li><li style="margin:5px 0">${bi("Take notes; if you miss the meeting, read the recap thread before asking.","Catat; kalau terlewat, baca thread rekap sebelum bertanya.")}</li><li style="margin:5px 0">${bi("End with written action items: what, who, by when — posted in the channel.","Akhiri dengan action item tertulis: apa, siapa, sampai kapan — diposting di channel.")}</li><li style="margin:5px 0">${bi("No agenda = ask for one or decline politely.","Tanpa agenda = minta agenda atau tolak dengan sopan.")}</li></ul>`)
+}
+function feedbackView(){
+ return card(bi("Feedback Skills","Skill Masukan"),`<p><b>${bi("Receiving feedback","Menerima masukan")}</b></p><ul style="margin:0 0 10px;padding-left:18px"><li>${bi("Listen fully; don't defend on the spot.","Dengar sampai habis; jangan membela diri saat itu juga.")}</li><li>${bi("Ask one clarifying question: “Can you give me an example?”","Tanya satu untuk memperjelas: “Can you give me an example?”")}</li><li>${bi("Thank them, then write the action you will take.","Ucapkan terima kasih, lalu tulis tindakan yang akan diambil.")}</li><li>${bi("Follow up after a week with what changed.","Tindak lanjuti seminggu kemudian dengan apa yang berubah.")}</li></ul><p><b>${bi("Giving feedback","Memberi masukan")}</b></p><ul style="margin:0;padding-left:18px"><li>${bi("Timely and specific: situation → behavior → impact.","Tepat waktu dan spesifik: situasi → perilaku → dampak.")}</li><li>${bi("Negative feedback stays private.","Masukan negatif tetap privat.")}</li><li>${bi("Suggest the fix, don't just point the problem.","Sarankan perbaikannya, jangan hanya tunjuk masalahnya.")}</li><li>${bi("Kind, not comfortable — say the true thing kindly.","Baik, bukan nyaman — katakan hal yang benar dengan baik.")}</li></ul>`)
+}
+function customerView(){
+ const rows=[
+  [bi("Frustrated","Kecewa"),bi("Acknowledge the feeling first: “I understand this is stressful.” Then facts and a next step.","Akui perasaannya dulu: “I understand this is stressful.” Lalu fakta dan langkah berikutnya.")],
+  [bi("Urgent","Darurat"),bi("Short replies, fast facts, no padding. Update often even without news.","Balasan pendek, fakta cepat, tanpa basa-basi. Update rutin walau belum ada kabar baru.")],
+  [bi("Confused","Bingung"),bi("One instruction at a time, numbered steps, screenshots if allowed.","Satu instruksi per langkah, bernomor, tangkapan layar bila diizinkan.")],
+  [bi("Suspicious","Curiga"),bi("Offer proof: policy name, KB ID, exact numbers from the KB.","Beri bukti: nama kebijakan, KB ID, angka persis dari KB.")],
+  [bi("Chatty","Suka mengobrol"),bi("Stay warm, answer, then gently steer back to the ticket.","Tetap ramah, jawab, lalu arahkan kembali ke tiket dengan halus.")]
+ ];
+ return card(bi("Customer Psychology","Psikologi Pelanggan"),`<p class="mu">${bi("Never take it personally — anger is at the situation, not at you. Mirror their words so they feel heard.","Jangan jadikan pribadi — kemarahan tertuju ke situasi, bukan ke Anda. Cermin kata-kata mereka agar mereka merasa didengar.")}</p><div class="tw"><table><tr><th>${bi("Type","Tipe")}</th><th>${bi("How to handle","Cara menangani")}</th></tr>${rows.map(r=>`<tr><td><b>${p(r[0])}</b></td><td>${p(r[1])}</td></tr>`).join("")}</table></div><ul style="margin-top:10px;padding-left:18px"><li>${bi("Name the feeling, then state what you CAN do — not what you can't.","Sebutkan perasaannya, lalu sampaikan yang BISA Anda lakukan — bukan yang tidak.")}</li><li>${bi("End every message with the next step.","Akhiri setiap pesan dengan langkah berikutnya.")}</li></ul>`)
+}
+function homeofficeView(){
+ return card(bi("Home Office Setup","Menyiapkan Kantor Rumah"),`<ul style="margin:6px 0 0;padding-left:18px"><li style="margin:5px 0">${bi("Stable internet + a phone hotspot as backup.","Internet stabil + hotspot ponsel sebagai cadangan.")}</li><li style="margin:5px 0">${bi("Headset with a clear mic — the first thing customers hear is your audio.","Headset dengan mic yang jernih — hal pertama yang pelanggan dengar adalah audiomu.")}</li><li style="margin:5px 0">${bi("Desk at elbow height; chair with back support.","Meja setinggi siku; kursi dengan sandaran punggung.")}</li><li style="margin:5px 0">${bi("Light in front of the screen, not behind you.","Cahaya di depan layar, bukan di belakang Anda.")}</li><li style="margin:5px 0">${bi("A quiet corner or a door you can close.","Sudut yang sunyi atau pintu yang bisa ditutup.")}</li><li style="margin:5px 0">${bi("Second screen optional but a big time-saver.","Layar kedua opsional tapi sangat menghemat waktu.")}</li><li style="margin:5px 0">${bi("Notebook for handoff notes and daily priorities.","Buku catatan untuk catatan serah terima dan prioritas harian.")}</li><li style="margin:5px 0">${bi("Test your video and audio before your first call.","Tes video dan audio sebelum panggilan pertama.")}</li></ul>`)
 }
 function coverView(){return card(bi("Cover Letter Maker","Pembuat Cover Letter"),`<p class="mu">${bi("Fill fields, pick UK/US style, then generate. The name entered is the applicant.","Isi kolom, pilih gaya UK/US, lalu buat. Nama yang diisi dipakai sebagai pelamar.")}</p><div class="rg"><label>${bi("Full name","Nama lengkap")}<input id="cl-name" style="display:block;width:100%;padding:8px;margin-top:4px"></label><label>${bi("Target role","Peran tujuan")}<input id="cl-role" style="display:block;width:100%;padding:8px;margin-top:4px"></label><label>${bi("Company","Perusahaan")}<input id="cl-company" value="Skyline Travel Co." style="display:block;width:100%;padding:8px;margin-top:4px"></label><label>${bi("Country style","Gaya negara")}<select id="cl-country" style="display:block;width:100%;padding:8px;margin-top:4px"><option value="US">United States (US)</option><option value="UK">United Kingdom (UK)</option></select></label><label>${bi("Years experience","Pengalaman (tahun)")}<input id="cl-exp" style="display:block;width:100%;padding:8px;margin-top:4px"></label><label>${bi("Key skills","Keahlian")}<input id="cl-skills" style="display:block;width:100%;padding:8px;margin-top:4px"></label></div><button class="btn" data-cl-gen>${bi("Generate cover letter","Buat cover letter")}</button><h3 style="margin-top:14px">${bi("Cover letter","Cover letter")}</h3><pre id="cl-out">${esc(S.clOut||"")}</pre><button class="btn" data-cl-copy>${bi("Copy","Salin")}</button>`)}
 const IVTPL=[
